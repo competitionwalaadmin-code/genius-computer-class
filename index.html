@@ -34,63 +34,15 @@
       color: #ffffff;
       border-left: 3px solid #818cf8;
     }
-    .print-watermark-layer {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .print-watermark-img {
-      width: 62%;
-      max-width: 360px;
-      max-height: 360px;
-      object-fit: contain;
-      opacity: 0.08;
-      transform: rotate(-22deg);
-      filter: grayscale(20%);
-    }
-    .print-doc-shell {
-      position: relative;
-      background: #ffffff;
-      overflow: hidden;
-    }
-    .print-doc-content {
-      position: relative;
-      z-index: 1;
-    }
-    @page {
-      size: A4 portrait;
-      margin: 10mm;
-    }
     @media print {
-      html, body {
-        width: 210mm;
-        min-height: 297mm;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
-      }
       body * { visibility: hidden; }
       #print-area, #print-area * { visibility: visible; }
       #print-area {
         position: fixed;
         inset: 0;
-        width: 100% !important;
-        min-height: 277mm;
         background: #ffffff !important;
-        padding: 6mm !important;
-        margin: 0 !important;
+        padding: 20px !important;
         z-index: 99999;
-        box-sizing: border-box;
-      }
-      .print-watermark-img {
-        opacity: 0.1 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
       }
       .no-print { display: none !important; }
     }
@@ -275,9 +227,6 @@
           <button type="button" data-tab="enquiries" onclick="switchTab('enquiries')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-slate-800/70 hover:text-white">
             <i data-lucide="phone-incoming" class="w-4 h-4 shrink-0"></i><span>10. Enquiry / Leads</span>
             <span id="badge-leads" class="ml-auto text-[10px] bg-sky-500/20 text-sky-300 px-1.5 py-0.5 rounded-full font-semibold">0</span>
-          </button>
-          <button type="button" data-tab="examcall" onclick="switchTab('examcall')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-slate-800/70 hover:text-white">
-            <i data-lucide="badge-check" class="w-4 h-4 shrink-0"></i><span>12. Exam Call</span>
           </button>
           <button type="button" data-tab="settings" onclick="switchTab('settings')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-slate-800/70 hover:text-white">
             <i data-lucide="settings" class="w-4 h-4 shrink-0"></i><span>11. Settings &amp; Security</span>
@@ -634,34 +583,23 @@
           </div>
         </section>
 
-        <!-- 12. EXAM CALL / ADMIT CARD -->
-        <section id="tab-examcall" class="tab-panel hidden space-y-5">
-          <div>
-            <h2 class="font-display text-xl font-bold text-slate-900">Exam Call / Admit Card Generator</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Generate and print A4 portrait Exam Call Letters &amp; Admit Cards with institute logo and watermark.</p>
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
-              <h3 class="font-display font-bold text-slate-900 text-sm">Exam Call Details</h3>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Select Student</label><select id="examcall-student" onchange="fillExamCallDefaults()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"></select></div>
-              <div class="grid grid-cols-2 gap-3">
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Roll No.</label><input id="examcall-roll" type="text" value="GCC-ROLL-101" class="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-xl" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Exam Name</label><input id="examcall-name" type="text" value="Semester / Final Exam" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Exam Date</label><input id="examcall-date" type="date" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Reporting Time</label><input id="examcall-time" type="text" value="09:30 AM" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-              </div>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Exam Center</label><input id="examcall-center" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Instructions</label><textarea id="examcall-notes" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">Bring Student ID Card, Aadhar Copy &amp; arrive 30 minutes before reporting time.</textarea></div>
-              <button type="button" onclick="generateExamCallPreview()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2"><i data-lucide="printer" class="w-4 h-4"></i> Preview &amp; Print A4 Exam Call</button>
+        <!-- 10. ENQUIRY / LEADS -->
+        <section id="tab-enquiries" class="tab-panel hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-xl font-bold text-slate-900">Enquiry / Leads</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Track walk-in &amp; phone enquiries and convert them to admissions with one click.</p>
             </div>
-            <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/80 flex items-center justify-center text-center">
-              <div class="max-w-md space-y-2">
-                <i data-lucide="badge-check" class="w-12 h-12 text-indigo-500 mx-auto"></i>
-                <h4 class="font-display font-bold text-slate-800">Ready to Issue Exam Call</h4>
-                <p class="text-xs text-slate-500">Select a student and exam details on the left, then click <strong>Preview &amp; Print A4 Exam Call</strong> to open the A4 watermarked admit card.</p>
-              </div>
+            <button type="button" onclick="openModal('modal-enquiry')" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl"><i data-lucide="plus" class="w-4 h-4"></i> Add Enquiry</button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm whitespace-nowrap">
+                <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold border-b border-slate-100">
+                  <tr><th class="px-5 py-3">Lead Name</th><th class="px-4 py-3">Mobile</th><th class="px-4 py-3">Course Interest</th><th class="px-4 py-3">Follow-Up</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Actions</th></tr>
+                </thead>
+                <tbody id="enquiries-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -681,7 +619,6 @@
                 <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tagline</label><input id="set-inst-tagline" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
                 <div><label class="block text-xs font-semibold text-slate-700 mb-1">Address</label><input id="set-inst-address" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
                 <div><label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label><input id="set-inst-phone" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Logo URL (Optional GitHub Pages / Direct Link)</label><input id="set-inst-logo-url" type="url" placeholder="https://username.github.io/repo/logo.jpeg" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
                 <div class="pt-1">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Institute Logo (Defaults to ./logo.jpeg)</label>
                   <div class="flex flex-wrap items-center gap-3">
@@ -719,17 +656,17 @@
               </div>
               <div class="flex flex-wrap gap-2">
                 <button type="button" onclick="exportBackupJSON()" class="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl hover:bg-slate-800"><i data-lucide="download" class="w-4 h-4"></i> Backup JSON</button>
-      <!-- Printable Preview Modal -->
-  <div id="modal-print" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden my-auto">
-      <div class="px-5 py-3 bg-slate-800 text-white flex items-center justify-between no-print">
-        <span id="print-modal-title" class="text-sm font-semibold">Print Preview (A4 Portrait)</span>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold px-3 py-1.5 rounded-lg"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Print A4 / Save PDF</button>
-          <button type="button" onclick="closeModal('modal-print')" class="text-slate-300 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
-        </div>
-      </div>
-      <div id="print-area" class="p-4 sm:p-6 bg-slate-100 flex justify-center overflow-x-auto"></div>
+                <label class="cursor-pointer inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-4 py-2.5 rounded-xl hover:bg-indigo-100">
+                  <i data-lucide="upload" class="w-4 h-4"></i> Restore JSON
+                  <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="openModal('modal-reset')" class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold px-4 py-2.5 rounded-xl hover:bg-rose-100"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Demo Data</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
     </div>
   </div>
 
@@ -967,14 +904,35 @@
       return (state && state.settings && state.settings.logo) ? state.settings.logo : './logo.jpeg';
     }
 
-    function wrapPrintA4(innerHtml, extraClass) {
-      const logoSrc = escapeHtml(getLogoSrc());
+    function handleLogoFallback(img) {
+      if (!img) return;
+      img.classList.add('hidden');
+      const fallback = img.nextElementSibling;
+      if (fallback && fallback.hasAttribute('data-logo-fallback')) {
+        fallback.classList.remove('hidden');
+        fallback.classList.add('flex');
+      }
+    }
+
+    function applyLogos() {
+      const src = getLogoSrc();
+      document.querySelectorAll('img[data-erp-logo]').forEach(function (img) {
+        img.classList.remove('hidden');
+        const fallback = img.nextElementSibling;
+        if (fallback && fallback.hasAttribute('data-logo-fallback')) {
+          fallback.classList.add('hidden');
+          fallback.classList.remove('flex');
+        }
+        img.src = src;
+      });
+    }
+
+    function renderLogoBadgeHtml(sizeClass) {
+      const cls = sizeClass || 'w-12 h-12';
       return (
-        '<div class="print-doc-shell w-full max-w-[210mm] min-h-[260mm] bg-white border border-slate-300 rounded-xl p-6 sm:p-8 shadow-sm flex flex-col justify-between ' + (extraClass || '') + '">' +
-        '<div class="print-watermark-layer" aria-hidden="true">' +
-        '<img src="' + logoSrc + '" alt="" class="print-watermark-img" onerror="this.style.display=\'none\'" />' +
-        '</div>' +
-        '<div class="print-doc-content">' + innerHtml + '</div>' +
+        '<div class="' + cls + ' rounded-xl border border-slate-200 bg-white p-0.5 flex items-center justify-center overflow-hidden shrink-0">' +
+        '<img src="' + escapeHtml(getLogoSrc()) + '" alt="Logo" class="w-full h-full object-contain rounded-lg" onerror="handleLogoFallback(this)" />' +
+        '<div data-logo-fallback class="hidden w-full h-full rounded-lg bg-indigo-700 text-white font-display font-bold text-xs items-center justify-center">GCC</div>' +
         '</div>'
       );
     }
@@ -1286,16 +1244,12 @@
       document.getElementById('test-student-id').innerHTML = sOpts;
       document.getElementById('idcard-student-select').innerHTML = sOpts;
       document.getElementById('cert-student').innerHTML = sOpts;
-      document.getElementById('examcall-student').innerHTML = sOpts;
 
       if (prevStu && state.students.some(function (s) { return s.id === prevStu; })) {
         document.getElementById('idcard-student-select').value = prevStu;
       }
       if (prevCert && state.students.some(function (s) { return s.id === prevCert; })) {
         document.getElementById('cert-student').value = prevCert;
-      }
-      if (!document.getElementById('examcall-center').value) {
-        document.getElementById('examcall-center').value = state.settings.address || 'Ratanpura - Mau';
       }
     }
 
@@ -1550,14 +1504,8 @@
 
     function printIdCard() {
       const html = document.getElementById('idcard-preview-box').innerHTML;
-      document.getElementById('print-modal-title').textContent = 'Print Student ID Card (A4)';
-      document.getElementById('print-area').innerHTML = wrapPrintA4(
-        '<div class="text-center border-b border-slate-200 pb-3 mb-6">' +
-        '<div class="font-display font-extrabold text-lg text-indigo-900 uppercase">' + escapeHtml(state.settings.name) + '</div>' +
-        '<div class="text-xs text-slate-500">Official Student ID Card Print Sheet (A4)</div>' +
-        '</div>' +
-        '<div class="flex justify-center py-6">' + html + '</div>'
-      );
+      document.getElementById('print-modal-title').textContent = 'Print Student ID Card';
+      document.getElementById('print-area').innerHTML = '<div class="flex justify-center py-8">' + html + '</div>';
       openModal('modal-print');
     }
 
@@ -1679,9 +1627,9 @@
       if (!p) return;
       const penalty = Number(p.penalty || 0);
       const totalPaid = Number(p.amount || 0) + penalty;
-      document.getElementById('print-modal-title').textContent = 'Fee Receipt (A4) — ' + p.receiptNo;
-      const receiptBody =
-        '<div class="border-2 border-slate-800 rounded-xl p-6 space-y-5 bg-white/90">' +
+      document.getElementById('print-modal-title').textContent = 'Fee Receipt — ' + p.receiptNo;
+      document.getElementById('print-area').innerHTML =
+        '<div class="border-2 border-slate-800 rounded-xl p-6 space-y-5">' +
         '<div class="flex justify-between items-start gap-4 border-b-2 border-slate-200 pb-4">' +
         '<div class="flex items-start gap-3">' + renderLogoBadgeHtml('w-14 h-14') +
         '<div><h2 class="font-display text-2xl font-extrabold text-indigo-900 uppercase">' + escapeHtml(state.settings.name) + '</h2>' +
@@ -1694,16 +1642,15 @@
         '<div><span class="text-xs text-slate-500 block">Received From</span><strong>' + escapeHtml(p.studentName) + ' (' + escapeHtml(p.studentId) + ')</strong></div>' +
         '<div><span class="text-xs text-slate-500 block">Course / Mode</span><strong>' + escapeHtml(p.course) + ' • ' + escapeHtml(p.mode) + '</strong></div>' +
         '</div>' +
-        '<div class="bg-slate-50/90 rounded-xl p-4 border border-slate-200 space-y-2">' +
+        '<div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2">' +
         '<div class="flex justify-between text-sm"><span class="text-slate-600">Fee Amount</span><strong>' + formatINR(p.amount) + '</strong></div>' +
         '<div class="flex justify-between text-sm"><span class="text-slate-600">Penalty / Late Fee</span><strong class="' + (penalty > 0 ? 'text-rose-600' : 'text-slate-700') + '">' + formatINR(penalty) + '</strong></div>' +
         '<div class="flex justify-between items-center border-t border-slate-200 pt-2">' +
         '<div><div class="text-xs text-slate-500">Remarks: ' + escapeHtml(p.remarks || 'Tuition Fee') + '</div><div class="font-semibold text-slate-800">Total Paid</div></div>' +
         '<div class="font-display text-2xl font-extrabold text-emerald-700">' + formatINR(totalPaid) + '</div>' +
         '</div></div>' +
-        '<div class="pt-8 flex justify-between text-xs text-slate-500"><span>Computer-generated A4 receipt</span><div class="border-t border-slate-400 pt-1 w-40 text-center font-semibold text-slate-800">Authorized Signature</div></div>' +
+        '<div class="pt-8 flex justify-between text-xs text-slate-500"><span>Computer-generated receipt</span><div class="border-t border-slate-400 pt-1 w-40 text-center font-semibold text-slate-800">Authorized Signature</div></div>' +
         '</div>';
-      document.getElementById('print-area').innerHTML = wrapPrintA4(receiptBody);
       openModal('modal-print');
     }
 
@@ -1872,9 +1819,9 @@
       const t = state.tests.find(function (x) { return x.id === id; });
       if (!t) return;
       const pct = Math.round((t.score / t.max) * 100);
-      document.getElementById('print-modal-title').textContent = 'Statement of Marks (A4)';
-      const body =
-        '<div class="border-2 border-slate-800 rounded-xl p-6 space-y-5 bg-white/90">' +
+      document.getElementById('print-modal-title').textContent = 'Statement of Marks';
+      document.getElementById('print-area').innerHTML =
+        '<div class="border-2 border-slate-800 rounded-xl p-6 space-y-5">' +
         '<div class="text-center border-b-2 border-slate-200 pb-4 flex flex-col items-center">' +
         renderLogoBadgeHtml('w-14 h-14 mb-2') +
         '<h2 class="font-display text-2xl font-extrabold text-indigo-900 uppercase">' + escapeHtml(state.settings.name) + '</h2>' +
@@ -1883,107 +1830,10 @@
         '<div class="grid grid-cols-2 gap-3 text-sm">' +
         '<div>Student: <strong>' + escapeHtml(t.studentName) + '</strong></div><div>Course: <strong>' + escapeHtml(t.course) + '</strong></div>' +
         '<div>Exam: <strong>' + escapeHtml(t.title) + '</strong></div><div>Date: <strong>' + escapeHtml(t.date) + '</strong></div></div>' +
-        '<div class="bg-slate-50/90 border border-slate-200 rounded-xl p-4 flex justify-around text-center">' +
+        '<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex justify-around text-center">' +
         '<div><div class="text-xs text-slate-500">Marks Obtained</div><div class="font-display text-xl font-bold">' + t.score + ' / ' + t.max + '</div></div>' +
         '<div><div class="text-xs text-slate-500">Percentage</div><div class="font-display text-xl font-bold text-emerald-700">' + pct + '%</div></div>' +
         '</div></div>';
-      document.getElementById('print-area').innerHTML = wrapPrintA4(body);
-      openModal('modal-print');
-    }
-
-    // ==================== 8. CERTIFICATES ====================
-    function fillCertDefaults() {
-      const sid = document.getElementById('cert-student').value;
-      const s = state.students.find(function (x) { return x.id === sid; });
-      if (!s) return;
-      const c = state.courses.find(function (x) { return x.name === s.course; });
-      if (c) document.getElementById('cert-duration').value = c.duration;
-      if (!document.getElementById('cert-date').value) document.getElementById('cert-date').value = new Date().toISOString().split('T')[0];
-    }
-
-    function generateCertificatePreview() {
-      const sid = document.getElementById('cert-student').value;
-      const s = state.students.find(function (x) { return x.id === sid; });
-      if (!s) return;
-      const certNo = document.getElementById('cert-no').value;
-      const dur = document.getElementById('cert-duration').value;
-      const grade = document.getElementById('cert-grade').value;
-      const dt = document.getElementById('cert-date').value || new Date().toISOString().split('T')[0];
-      document.getElementById('print-modal-title').textContent = 'Certificate (A4) — ' + s.name;
-      const body =
-        '<div class="border-8 border-double border-indigo-900 rounded-xl p-8 text-center bg-gradient-to-b from-amber-50/40 via-white/85 to-indigo-50/40 space-y-5">' +
-        '<div class="flex justify-center">' + renderLogoBadgeHtml('w-16 h-16') + '</div>' +
-        '<div class="text-xs font-bold uppercase tracking-[0.25em] text-indigo-700">' + escapeHtml(state.settings.name) + '</div>' +
-        '<h2 class="font-display text-3xl font-extrabold text-slate-900">Certificate of Excellence</h2>' +
-        '<p class="text-sm text-slate-600">This is proudly awarded to</p>' +
-        '<div class="font-display text-3xl font-bold text-indigo-900 underline decoration-amber-400 decoration-2 underline-offset-8">' + escapeHtml(s.name) + '</div>' +
-        '<p class="text-sm text-slate-600 max-w-md mx-auto">for successfully completing the <strong>' + escapeHtml(s.course) + '</strong> (' + escapeHtml(dur) + ') program with Grade <strong class="text-emerald-700">' + escapeHtml(grade) + '</strong> on ' + escapeHtml(dt) + '.</p>' +
-        '<div class="pt-10 flex justify-between items-end text-xs text-slate-600">' +
-        '<div class="text-left"><div class="font-mono font-semibold text-slate-800">Cert No: ' + escapeHtml(certNo) + '</div><div>' + escapeHtml(state.settings.address) + '</div></div>' +
-        '<div class="border-t border-slate-500 pt-1 w-44 font-bold text-slate-800">Director Signature</div>' +
-        '</div></div>';
-      document.getElementById('print-area').innerHTML = wrapPrintA4(body);
-      openModal('modal-print');
-    }
-
-    // ==================== 12. EXAM CALL / ADMIT CARD ====================
-    function fillExamCallDefaults() {
-      const sid = document.getElementById('examcall-student').value;
-      const s = state.students.find(function (x) { return x.id === sid; });
-      if (!s) return;
-      document.getElementById('examcall-roll').value = 'ROLL-' + s.id.split('-').pop();
-      if (!document.getElementById('examcall-date').value) {
-        document.getElementById('examcall-date').value = new Date().toISOString().split('T')[0];
-      }
-      if (!document.getElementById('examcall-center').value) {
-        document.getElementById('examcall-center').value = state.settings.address || 'Ratanpura - Mau';
-      }
-    }
-
-    function generateExamCallPreview() {
-      const sid = document.getElementById('examcall-student').value;
-      const s = state.students.find(function (x) { return x.id === sid; });
-      if (!s) return;
-      const roll = document.getElementById('examcall-roll').value.trim() || 'ROLL-001';
-      const examName = document.getElementById('examcall-name').value.trim() || 'Examination';
-      const examDate = document.getElementById('examcall-date').value || new Date().toISOString().split('T')[0];
-      const repTime = document.getElementById('examcall-time').value.trim() || '09:30 AM';
-      const center = document.getElementById('examcall-center').value.trim() || state.settings.address;
-      const notes = document.getElementById('examcall-notes').value.trim();
-      const photoHtml = s.photo
-        ? '<img src="' + s.photo + '" class="w-full h-full object-cover" alt="Photo" />'
-        : '<span class="text-xs font-bold text-slate-400">PHOTO</span>';
-
-      document.getElementById('print-modal-title').textContent = 'Exam Call / Admit Card (A4) — ' + s.name;
-      const body =
-        '<div class="border-2 border-slate-900 rounded-xl p-6 space-y-5 bg-white/90">' +
-        '<div class="flex justify-between items-start gap-4 border-b-2 border-indigo-900 pb-4">' +
-        '<div class="flex items-start gap-3">' + renderLogoBadgeHtml('w-14 h-14') +
-        '<div><h2 class="font-display text-2xl font-extrabold text-indigo-900 uppercase">' + escapeHtml(state.settings.name) + '</h2>' +
-        '<p class="text-xs text-slate-600">' + escapeHtml(state.settings.address) + ' • ' + escapeHtml(state.settings.phone) + '</p></div></div>' +
-        '<div class="text-right shrink-0"><div class="text-xs font-bold bg-indigo-900 text-white px-3 py-1 rounded uppercase">Exam Call / Admit Card</div>' +
-        '<div class="font-mono text-sm font-bold mt-1 text-slate-900">' + escapeHtml(roll) + '</div></div></div>' +
-        '<div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-start">' +
-        '<div class="sm:col-span-3 grid grid-cols-2 gap-3 text-sm bg-slate-50/90 p-4 rounded-xl border border-slate-200">' +
-        '<div><span class="text-[11px] text-slate-500 block">Student Name</span><strong>' + escapeHtml(s.name) + '</strong></div>' +
-        '<div><span class="text-[11px] text-slate-500 block">Father\'s Name</span><strong>' + escapeHtml(s.fatherName) + '</strong></div>' +
-        '<div><span class="text-[11px] text-slate-500 block">Student ID</span><strong class="font-mono">' + escapeHtml(s.id) + '</strong></div>' +
-        '<div><span class="text-[11px] text-slate-500 block">Course &amp; Batch</span><strong>' + escapeHtml(s.course) + ' (' + escapeHtml(s.batch) + ')</strong></div>' +
-        '<div><span class="text-[11px] text-slate-500 block">Exam Name</span><strong>' + escapeHtml(examName) + '</strong></div>' +
-        '<div><span class="text-[11px] text-slate-500 block">Exam Date &amp; Time</span><strong>' + escapeHtml(examDate) + ' • ' + escapeHtml(repTime) + '</strong></div>' +
-        '<div class="col-span-2"><span class="text-[11px] text-slate-500 block">Examination Center</span><strong>' + escapeHtml(center) + '</strong></div>' +
-        '</div>' +
-        '<div class="w-28 h-32 mx-auto rounded-xl border-2 border-slate-300 bg-slate-50 overflow-hidden flex items-center justify-center">' + photoHtml + '</div>' +
-        '</div>' +
-        '<div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 text-xs text-slate-700">' +
-        '<div class="font-bold text-amber-900 mb-1">Important Instructions:</div>' +
-        '<p>' + escapeHtml(notes) + '</p>' +
-        '</div>' +
-        '<div class="pt-10 flex justify-between text-xs text-slate-600">' +
-        '<div class="border-t border-slate-400 pt-1 w-40 text-center">Student Signature</div>' +
-        '<div class="border-t border-slate-400 pt-1 w-44 text-center font-semibold text-slate-900">Controller of Examinations</div>' +
-        '</div></div>';
-      document.getElementById('print-area').innerHTML = wrapPrintA4(body);
       openModal('modal-print');
     }
 
@@ -2136,7 +1986,6 @@
       document.getElementById('set-inst-tagline').value = state.settings.tagline || '';
       document.getElementById('set-inst-address').value = state.settings.address || '';
       document.getElementById('set-inst-phone').value = state.settings.phone || '';
-      document.getElementById('set-inst-logo-url').value = (state.settings.logo && state.settings.logo.startsWith('http')) ? state.settings.logo : '';
       const admin = getAdmin();
       if (admin) {
         document.getElementById('chg-new-id').value = admin.id;
@@ -2150,8 +1999,6 @@
       state.settings.tagline = document.getElementById('set-inst-tagline').value.trim();
       state.settings.address = document.getElementById('set-inst-address').value.trim();
       state.settings.phone = document.getElementById('set-inst-phone').value.trim();
-      const logoUrl = document.getElementById('set-inst-logo-url').value.trim();
-      if (logoUrl) state.settings.logo = logoUrl;
       saveState();
       renderAll();
       showToast('Institute profile updated!');
@@ -2238,7 +2085,6 @@
       });
       document.getElementById('txn-date').value = new Date().toISOString().split('T')[0];
       document.getElementById('cert-date').value = new Date().toISOString().split('T')[0];
-      document.getElementById('examcall-date').value = new Date().toISOString().split('T')[0];
       initAuth();
     });
   </script>
