@@ -3,2090 +3,648 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Genius Computer Class — Complete Coaching Institute ERP</title>
-  <!-- Tailwind CSS CDN -->
+  <title>Genius Computer Class — Cloud ERP</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f4f6fb;
-      color: #0f172a;
-    }
-    h1, h2, h3, h4, .font-display {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    .nav-item {
-      border-left: 3px solid transparent;
-      transition: all 0.2s ease;
-    }
+    body { font-family: 'Inter', sans-serif; background: #f4f6fb; color: #0f172a; }
+    h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .nav-item { border-left: 3px solid transparent; transition: all 0.2s ease; }
     .nav-item.active {
-      background: linear-gradient(90deg, rgba(99, 102, 241, 0.28) 0%, rgba(99, 102, 241, 0.08) 100%);
-      color: #ffffff;
-      border-left: 3px solid #818cf8;
+      background: linear-gradient(90deg, rgba(99,102,241,0.28) 0%, rgba(99,102,241,0.08) 100%);
+      color: #fff; border-left: 3px solid #818cf8;
     }
+    @page { size: A4 portrait; margin: 12mm; }
     @media print {
       body * { visibility: hidden; }
       #print-area, #print-area * { visibility: visible; }
       #print-area {
-        position: fixed;
-        inset: 0;
-        background: #ffffff !important;
-        padding: 20px !important;
-        z-index: 99999;
+        position: fixed; inset: 0; background: #fff !important;
+        padding: 8mm !important; z-index: 99999; overflow: hidden;
       }
+      .print-watermark {
+        position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        pointer-events: none; z-index: 0; opacity: 0.08;
+      }
+      .print-watermark img { width: 340px; height: 340px; object-fit: contain; transform: rotate(-24deg); }
+      .print-content { position: relative; z-index: 1; }
       .no-print { display: none !important; }
     }
   </style>
 </head>
-<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
-
-  <!-- Toast Container -->
+<body class="antialiased">
   <div id="toast-container" class="fixed bottom-5 right-5 z-[120] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- ==================== ADMIN SETUP & LOGIN SECURITY SCREEN ==================== -->
-  <div id="auth-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-[#0b1120] via-[#0f172a] to-indigo-950 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md my-auto">
-      <!-- Brand Header -->
+  <!-- FIREBASE ADMIN LOGIN -->
+  <div id="auth-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-[#0b1120] via-[#0f172a] to-indigo-950 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-200">
       <div class="text-center mb-6">
-        <div class="w-20 h-20 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-xl shadow-indigo-500/30 mx-auto mb-4 overflow-hidden">
-          <img data-erp-logo src="./logo.jpeg" alt="Genius Computer Class Logo" class="w-full h-full object-contain rounded-xl" onerror="handleLogoFallback(this)" />
-          <div data-logo-fallback class="hidden w-full h-full rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white font-display font-extrabold text-xl items-center justify-center">GCC</div>
-        </div>
-        <h1 id="auth-brand-name" class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Genius Computer Class</h1>
-        <p class="text-indigo-300 text-xs sm:text-sm mt-1 font-medium">Secure Coaching Institute ERP • Admin Portal</p>
+        <img src="./logo.jpeg" onerror="this.style.display='none'" alt="Genius Logo" class="w-16 h-16 object-contain mx-auto mb-3 rounded-xl" />
+        <h1 class="font-display text-2xl font-extrabold text-slate-900">Genius Computer Class</h1>
+        <p class="text-xs text-slate-500 mt-1">Firebase Cloud ERP • Admin Sign In</p>
       </div>
-
-      <!-- Setup Form (First-Time Launch) -->
-      <div id="setup-card" class="hidden bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-200">
-        <div class="mb-5">
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">
-            First-Time Setup
-          </span>
-          <h2 class="font-display text-xl font-bold text-slate-900 mt-2">Create Admin ID &amp; Password</h2>
-          <p class="text-xs text-slate-500 mt-1">Set up your private administrator credentials so nobody else can access your ERP data.</p>
+      <form onsubmit="handleFirebaseLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Email</label>
+          <input id="login-email" required type="email" placeholder="admin@geniuscomputer.in" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl" />
         </div>
-        <form onsubmit="handleAdminSetup(event)" class="space-y-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Full Name *</label>
-            <input id="setup-name" required type="text" placeholder="e.g., Director Name" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Create Admin ID / Username *</label>
-            <input id="setup-id" required type="text" placeholder="e.g., admin" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
-              <input id="setup-pass" required type="password" minlength="4" placeholder="Min 4 chars" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm Password *</label>
-              <input id="setup-confirm" required type="password" minlength="4" placeholder="Re-enter password" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">4-Digit Security PIN (For Password Reset) *</label>
-            <input id="setup-pin" required type="text" pattern="[0-9]{4}" maxlength="4" placeholder="e.g., 2026" class="w-full px-3.5 py-2.5 text-sm font-mono tracking-widest border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
-          </div>
-          <button type="submit" class="w-full mt-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 text-sm">
-            <i data-lucide="lock" class="w-4 h-4"></i>
-            <span>Create Admin Account &amp; Enter ERP</span>
-          </button>
-        </form>
-      </div>
-
-      <!-- Login Form -->
-      <div id="login-card" class="hidden bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-200">
-        <div class="mb-5">
-          <h2 class="font-display text-xl font-bold text-slate-900">Admin Sign In</h2>
-          <p class="text-xs text-slate-500 mt-1">Enter your Admin ID and Password to unlock the dashboard.</p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input id="login-pass" required type="password" placeholder="Enter Firebase password" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl" />
         </div>
-        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Admin ID / Username</label>
-            <div class="relative">
-              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input id="login-id" required type="text" placeholder="Enter your Admin ID" class="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-            <div class="relative">
-              <i data-lucide="key-round" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input id="login-pass" required type="password" placeholder="Enter your password" class="w-full pl-10 pr-10 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
-              <button type="button" onclick="togglePasswordVisibility('login-pass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Toggle password visibility">
-                <i data-lucide="eye" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-          <p id="login-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg"></p>
-          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 text-sm">
-            <i data-lucide="log-in" class="w-4 h-4"></i>
-            <span>Unlock ERP Dashboard</span>
-          </button>
-        </form>
-        <div class="mt-4 pt-4 border-t border-slate-100 text-center">
-          <button type="button" onclick="showForgotPinForm()" class="text-xs font-semibold text-indigo-600 hover:underline">Forgot Password? Reset using Security PIN</button>
-        </div>
-      </div>
-
-      <!-- Forgot Password / Reset with PIN -->
-      <div id="forgot-card" class="hidden bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-200">
-        <h2 class="font-display text-lg font-bold text-slate-900">Reset Admin Password</h2>
-        <p class="text-xs text-slate-500 mt-1 mb-4">Enter your 4-digit Security PIN to set a new password.</p>
-        <form onsubmit="handleResetPasswordWithPin(event)" class="space-y-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">4-Digit Security PIN</label>
-            <input id="reset-pin-input" required type="text" maxlength="4" pattern="[0-9]{4}" placeholder="Enter 4-digit PIN" class="w-full px-3.5 py-2.5 text-sm font-mono tracking-widest border border-slate-200 rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
-            <input id="reset-new-pass" required type="password" minlength="4" placeholder="Enter new password" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl" />
-          </div>
-          <div class="flex gap-2 pt-1">
-            <button type="button" onclick="showLoginScreen()" class="flex-1 py-2.5 text-xs font-semibold bg-slate-100 text-slate-700 rounded-xl hover:bg-slate-200">Back</button>
-            <button type="submit" class="flex-1 py-2.5 text-xs font-semibold bg-indigo-600 text-white rounded-xl hover:bg-indigo-700">Reset Password</button>
-          </div>
-        </form>
-      </div>
-
-      <p class="text-center text-[11px] text-slate-400 mt-5">Protected by Local Browser Storage &amp; Session Lock • v3.1</p>
+        <p id="login-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg"></p>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-sm">Sign In to Cloud ERP</button>
+      </form>
     </div>
   </div>
 
-  <!-- Mobile Sidebar Backdrop -->
-  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
-
-  <!-- ==================== MAIN ERP SHELL ==================== -->
+  <!-- MAIN APP -->
   <div id="erp-app" class="hidden min-h-screen flex">
-
-    <!-- SIDEBAR -->
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#0f172a] text-slate-300 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shadow-xl shrink-0">
+    <aside class="sticky top-0 h-screen w-64 bg-[#0f172a] text-slate-300 flex flex-col justify-between shrink-0">
       <div class="flex flex-col min-h-0 flex-1">
-        <!-- Brand Header -->
-        <div class="h-16 px-4 flex items-center gap-3 border-b border-slate-800/80 shrink-0">
-          <div class="w-10 h-10 rounded-xl bg-white p-0.5 flex items-center justify-center shadow-lg shadow-indigo-500/30 shrink-0 overflow-hidden">
-            <img data-erp-logo src="./logo.jpeg" alt="Logo" class="w-full h-full object-contain rounded-lg" onerror="handleLogoFallback(this)" />
-            <div data-logo-fallback class="hidden w-full h-full rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white font-display font-bold text-xs items-center justify-center">GCC</div>
-          </div>
+        <div class="h-16 px-4 flex items-center gap-3 border-b border-slate-800/80">
+          <img data-erp-logo src="./logo.jpeg" onerror="this.style.display='none'" alt="Logo" class="w-9 h-9 rounded-lg object-contain bg-white p-0.5" />
           <div class="leading-tight overflow-hidden">
-            <div id="sidebar-brand-name" class="font-display font-bold text-white text-sm truncate">Genius Computer</div>
-            <div class="text-[10px] font-semibold text-indigo-400 tracking-wider uppercase">Class ERP • v3.1</div>
+            <div data-erp-name class="font-display font-bold text-white text-sm truncate">Genius Computer Class</div>
+            <div class="text-[10px] font-semibold text-emerald-400 uppercase">Firebase Synced</div>
           </div>
-          <button type="button" onclick="toggleSidebar(false)" class="ml-auto lg:hidden text-slate-400 hover:text-white p-1" aria-label="Close menu">
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
         </div>
-
-        <!-- Navigation -->
-        <nav class="mt-3 px-2 space-y-0.5 overflow-y-auto flex-1 pb-4">
-          <div class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Core</div>
-          <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-item active w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-slate-800/70 hover:text-white">
-            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>1. Dashboard</span>
-          </button>
-          <button type="button" data-tab="students" onclick="switchTab('students')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-slate-800/70 hover:text-white">
-            <i data-lucide="users" class="w-4 h-4 shrink-0"></i><span>2. Admission &amp; Students</span>
-            <span id="badge-students" class="ml-auto text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded-full font-semibold">0</span>
-          </button>
-          <button type="button" data-tab="idcard" onclick="switchTab('idcard')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-slate-800/70 hover:text-white">
-            <i data-lucide="id-card" class="w-4 h-4 shrink-0"></i><span>3. ID Card Generator</span>
-          </button>
-          <button type="button" data-tab="fees" onclick="switchTab('fees')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-slate-800/70 hover:text-white">
-            <i data-lucide="indian-rupee" class="w-4 h-4 shrink-0"></i><span>4. Fee Management</span>
-            <span id="badge-dues" class="ml-auto text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded-full font-semibold">0</span>
-          </button>
-          <button type="button" data-tab="attendance" onclick="switchTab('attendance')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-slate-800/70 hover:text-white">
-            <i data-lucide="calendar-check-2" class="w-4 h-4 shrink-0"></i><span>5. Attendance Tracker</span>
-          </button>
-
-          <div class="px-3 pt-4 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Academics</div>
-          <button type="button" data-tab="courses" onclick="switchTab('courses')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-slate-800/70 hover:text-white">
-            <i data-lucide="book-open-check" class="w-4 h-4 shrink-0"></i><span>6. Courses &amp; Batches</span>
-          </button>
-          <button type="button" data-tab="exams" onclick="switchTab('exams')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-slate-800/70 hover:text-white">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i><span>7. Exams &amp; Results</span>
-          </button>
-          <button type="button" data-tab="certificates" onclick="switchTab('certificates')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-slate-800/70 hover:text-white">
-            <i data-lucide="award" class="w-4 h-4 shrink-0"></i><span>8. Certificates</span>
-          </button>
-
-          <div class="px-3 pt-4 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Management</div>
-          <button type="button" data-tab="accounts" onclick="switchTab('accounts')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-slate-800/70 hover:text-white">
-            <i data-lucide="wallet-cards" class="w-4 h-4 shrink-0"></i><span>9. Accounts &amp; Expenses</span>
-          </button>
-          <button type="button" data-tab="enquiries" onclick="switchTab('enquiries')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-slate-800/70 hover:text-white">
-            <i data-lucide="phone-incoming" class="w-4 h-4 shrink-0"></i><span>10. Enquiry / Leads</span>
-            <span id="badge-leads" class="ml-auto text-[10px] bg-sky-500/20 text-sky-300 px-1.5 py-0.5 rounded-full font-semibold">0</span>
-          </button>
-          <button type="button" data-tab="settings" onclick="switchTab('settings')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-slate-800/70 hover:text-white">
-            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i><span>11. Settings &amp; Security</span>
-          </button>
+        <nav class="mt-3 px-2 space-y-0.5 overflow-y-auto flex-1 pb-4 text-[13px]">
+          <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-item active w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>1. Dashboard</span></button>
+          <button data-tab="students" onclick="switchTab('students')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>2. Admission & Students</span></button>
+          <button data-tab="idcard" onclick="switchTab('idcard')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>3. ID Card Generator</span></button>
+          <button data-tab="fees" onclick="switchTab('fees')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>4. Fee Management</span></button>
+          <button data-tab="attendance" onclick="switchTab('attendance')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>5. Attendance Tracker</span></button>
+          <button data-tab="courses" onclick="switchTab('courses')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>6. Courses & Batches</span></button>
+          <button data-tab="exams" onclick="switchTab('exams')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>7. Exams & Results</span></button>
+          <button data-tab="certificates" onclick="switchTab('certificates')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>8. Certificates</span></button>
+          <button data-tab="examcall" onclick="switchTab('examcall')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>9. Exam Call Letter</span></button>
+          <button data-tab="accounts" onclick="switchTab('accounts')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>10. Accounts & Expenses</span></button>
+          <button data-tab="enquiries" onclick="switchTab('enquiries')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>11. Enquiry / Leads</span></button>
+          <button data-tab="settings" onclick="switchTab('settings')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>12. Settings & Backup</span></button>
         </nav>
       </div>
-
-      <!-- Admin Footer & Logout -->
-      <div class="p-3 border-t border-slate-800/80 space-y-2 shrink-0">
-        <div class="bg-slate-800/60 rounded-xl p-2.5 flex items-center gap-2.5 border border-slate-700/50">
-          <div id="sidebar-admin-avatar" class="w-8 h-8 rounded-full bg-indigo-600/40 border border-indigo-400/40 flex items-center justify-center text-indigo-200 font-bold text-xs">AD</div>
-          <div class="min-w-0">
-            <div id="sidebar-admin-name" class="text-xs font-semibold text-white truncate">Administrator</div>
-            <div id="sidebar-admin-id" class="text-[10px] text-slate-400 truncate">@admin</div>
-          </div>
-        </div>
-        <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 text-xs font-semibold text-rose-300 hover:text-white hover:bg-rose-600/80 bg-rose-500/10 border border-rose-500/20 py-2 rounded-lg transition-colors">
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-          <span>Logout &amp; Lock ERP</span>
-        </button>
+      <div class="p-3 border-t border-slate-800/80 space-y-2">
+        <div id="admin-email-badge" class="text-[11px] text-slate-400 truncate px-1"></div>
+        <button onclick="handleFirebaseLogout()" class="w-full py-2 text-xs font-semibold text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-lg hover:bg-rose-600 hover:text-white">Logout</button>
       </div>
     </aside>
 
-    <!-- MAIN CONTENT -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Bar -->
-      <header class="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3 min-w-0">
-          <button type="button" onclick="toggleSidebar(true)" class="lg:hidden p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Open menu">
-            <i data-lucide="menu" class="w-5 h-5"></i>
-          </button>
-          <div class="w-9 h-9 rounded-xl border border-slate-200 bg-white p-0.5 flex items-center justify-center overflow-hidden shrink-0">
-            <img data-erp-logo src="./logo.jpeg" alt="Logo" class="w-full h-full object-contain rounded-lg" onerror="handleLogoFallback(this)" />
-            <div data-logo-fallback class="hidden w-full h-full rounded-lg bg-indigo-600 text-white font-display font-bold text-[10px] items-center justify-center">GCC</div>
-          </div>
-          <div class="min-w-0">
-            <h1 id="header-institute-title" class="font-display font-bold text-slate-900 text-base sm:text-lg truncate">Genius Computer Class ERP</h1>
-            <p id="live-date" class="text-[11px] text-slate-500 font-medium truncate">Loading date...</p>
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur border-b border-slate-200 px-6 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img data-erp-logo src="./logo.jpeg" onerror="this.style.display='none'" alt="Logo" class="w-8 h-8 object-contain" />
+          <div>
+            <h1 data-erp-name class="font-display font-bold text-slate-900 text-base">Genius Computer Class ERP</h1>
+            <p id="sync-status" class="text-[11px] text-emerald-600 font-medium">Connected to Firebase Realtime DB</p>
           </div>
         </div>
-
-        <div class="flex items-center gap-2 sm:gap-3">
-          <div class="hidden md:flex items-center relative w-64">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none"></i>
-            <input id="global-search" type="text" placeholder="Search student, ID, course..." oninput="handleGlobalSearch(this.value)" class="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-100 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:bg-white" />
-          </div>
-          <button type="button" onclick="openAdmissionModal()" class="hidden sm:inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm">
-            <i data-lucide="user-plus" class="w-4 h-4"></i><span>New Admission</span>
-          </button>
-        </div>
+        <button onclick="openAdmissionModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">+ New Admission</button>
       </header>
 
-      <!-- Workspace Panels -->
-      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
-
-        <!-- 1. DASHBOARD -->
+      <main class="p-6 max-w-7xl w-full mx-auto space-y-6">
+        <!-- 1. Dashboard -->
         <section id="tab-dashboard" class="tab-panel space-y-6">
-          <div class="bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-indigo-950 rounded-2xl p-5 sm:p-6 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 px-2.5 py-1 rounded-full mb-2">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Session 2026–27 Active
-              </span>
-              <h2 class="font-display text-xl sm:text-2xl font-bold">Welcome back, <span id="dash-admin-name">Admin</span> 👋</h2>
-              <p id="dash-tagline" class="text-slate-300 text-xs sm:text-sm mt-1">Manage admissions, ₹ fee collections, attendance, ID cards, certificates, and accounts.</p>
-            </div>
-            <div class="flex flex-wrap gap-2 shrink-0">
-              <button type="button" onclick="openAdmissionModal()" class="inline-flex items-center gap-1.5 bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl"><i data-lucide="plus" class="w-4 h-4"></i> Admission</button>
-              <button type="button" onclick="switchTab('fees'); setTimeout(function(){ openCollectFeeModal(); }, 60);" class="inline-flex items-center gap-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 text-xs font-semibold px-3.5 py-2.5 rounded-xl"><i data-lucide="indian-rupee" class="w-4 h-4"></i> Collect Fee</button>
-              <button type="button" onclick="switchTab('attendance')" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-semibold px-3.5 py-2.5 rounded-xl"><i data-lucide="check-square" class="w-4 h-4"></i> Attendance</button>
-            </div>
-          </div>
-
-          <!-- KPI Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
-              <div class="flex justify-between"><span class="text-xs font-semibold text-slate-500">Total Students</span><span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></span></div>
-              <div id="kpi-total-students" class="font-display text-2xl font-bold text-slate-900 mt-2">0</div>
-              <p class="text-[11px] text-emerald-600 font-medium mt-1">Active Enrolled</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
-              <div class="flex justify-between"><span class="text-xs font-semibold text-slate-500">Fees Collected</span><span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></span></div>
-              <div id="kpi-fees-collected" class="font-display text-2xl font-bold text-emerald-700 mt-2">₹0</div>
-              <p class="text-[11px] text-slate-500 mt-1">Total received</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
-              <div class="flex justify-between"><span class="text-xs font-semibold text-slate-500">Pending Fees</span><span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="alert-circle" class="w-4 h-4"></i></span></div>
-              <div id="kpi-pending-dues" class="font-display text-2xl font-bold text-amber-600 mt-2">₹0</div>
-              <p class="text-[11px] text-slate-500 mt-1"><span id="kpi-pending-count">0</span> pending</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
-              <div class="flex justify-between"><span class="text-xs font-semibold text-slate-500">Today's Attendance</span><span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="calendar-check" class="w-4 h-4"></i></span></div>
-              <div id="kpi-attendance-pct" class="font-display text-2xl font-bold text-slate-900 mt-2">0%</div>
-              <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden"><div id="kpi-attendance-bar" class="h-full bg-sky-500 rounded-full" style="width:0%"></div></div>
-            </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
-              <div class="flex justify-between"><span class="text-xs font-semibold text-slate-500">Active Batches</span><span class="w-8 h-8 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center"><i data-lucide="layers" class="w-4 h-4"></i></span></div>
-              <div id="kpi-active-batches" class="font-display text-2xl font-bold text-slate-900 mt-2">0</div>
-              <p class="text-[11px] text-slate-500 mt-1">Across <span id="kpi-course-count">0</span> courses</p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-              <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h3 class="font-display font-bold text-slate-900">Recent Admissions</h3>
-                <button type="button" onclick="switchTab('students')" class="text-xs font-semibold text-indigo-600 hover:underline">View All</button>
-              </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                  <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold border-b border-slate-100">
-                    <tr><th class="px-5 py-3">Student</th><th class="px-4 py-3">Course</th><th class="px-4 py-3">Batch</th><th class="px-4 py-3">Date</th><th class="px-4 py-3 text-right">Fee Status</th></tr>
-                  </thead>
-                  <tbody id="dashboard-recent-table" class="divide-y divide-slate-100"></tbody>
-                </table>
-              </div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
-              <h3 class="font-display font-bold text-slate-900 mb-4">Course Distribution</h3>
-              <div id="course-distribution-bars" class="space-y-4"></div>
-            </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200"><div class="text-xs text-slate-500 font-semibold">Students</div><div id="kpi-students" class="text-2xl font-display font-bold mt-1">0</div></div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200"><div class="text-xs text-slate-500 font-semibold">Fees Collected</div><div id="kpi-collected" class="text-2xl font-display font-bold text-emerald-700 mt-1">₹0</div></div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200"><div class="text-xs text-slate-500 font-semibold">Penalties Collected</div><div id="kpi-penalties" class="text-2xl font-display font-bold text-amber-600 mt-1">₹0</div></div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200"><div class="text-xs text-slate-500 font-semibold">Pending Dues</div><div id="kpi-pending" class="text-2xl font-display font-bold text-rose-600 mt-1">₹0</div></div>
           </div>
         </section>
 
-        <!-- 2. ADMISSION & STUDENTS -->
-        <section id="tab-students" class="tab-panel hidden space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Admission &amp; Students</h2>
-              <p class="text-xs sm:text-sm text-slate-500">Complete student records with photo upload, WhatsApp, Aadhar, hourly batch timing &amp; fee details.</p>
-            </div>
-            <button type="button" onclick="openAdmissionModal()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm">
-              <i data-lucide="user-plus" class="w-4 h-4"></i><span>+ New Admission</span>
-            </button>
-          </div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col md:flex-row gap-3">
-            <input id="student-search" type="text" placeholder="Search Name, ID, Mobile, Aadhar..." oninput="renderStudentsTable()" class="flex-1 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
-            <select id="student-course-filter" onchange="renderStudentsTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option value="ALL">All Courses</option></select>
-            <select id="student-fee-filter" onchange="renderStudentsTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
-              <option value="ALL">All Fee Status</option><option value="Paid">Paid</option><option value="Partial">Partial</option><option value="Pending">Pending</option>
-            </select>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-sm whitespace-nowrap">
-                <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold border-b border-slate-200/80">
-                  <tr>
-                    <th class="px-4 py-3.5">Student</th>
-                    <th class="px-4 py-3.5">Father's Name</th>
-                    <th class="px-4 py-3.5">Course &amp; Batch</th>
-                    <th class="px-4 py-3.5">Mobile / WhatsApp</th>
-                    <th class="px-4 py-3.5">Aadhar No.</th>
-                    <th class="px-4 py-3.5">Fee Status</th>
-                    <th class="px-4 py-3.5 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="students-table-body" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
+        <!-- 2. Students -->
+        <section id="tab-students" class="tab-panel hidden space-y-4">
+          <div class="flex justify-between items-center"><h2 class="font-display text-xl font-bold">Admission & Students</h2><button onclick="openAdmissionModal()" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">+ New Admission</button></div>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+              <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b"><tr><th class="px-4 py-3">Student</th><th class="px-4 py-3">Course</th><th class="px-4 py-3">Batch</th><th class="px-4 py-3">Mobile</th><th class="px-4 py-3">Fee / Paid</th><th class="px-4 py-3 text-right">Actions</th></tr></thead>
+              <tbody id="students-body" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </section>
 
-        <!-- 3. STUDENT ID CARD GENERATOR -->
-        <section id="tab-idcard" class="tab-panel hidden space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Student ID Card Generator</h2>
-              <p class="text-xs sm:text-sm text-slate-500">Select any student to preview and print an official ID Card with institute logo.</p>
-            </div>
-            <button type="button" onclick="printIdCard()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm">
-              <i data-lucide="printer" class="w-4 h-4"></i><span>Print ID Card</span>
-            </button>
-          </div>
-          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs max-w-md">
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Select Student</label>
-            <select id="idcard-student-select" onchange="renderIdCardPreview()" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"></select>
-          </div>
-          <div id="idcard-preview-box" class="flex justify-center py-4"></div>
+        <!-- 3. ID Card -->
+        <section id="tab-idcard" class="tab-panel hidden space-y-4">
+          <div class="flex justify-between items-center"><h2 class="font-display text-xl font-bold">ID Card Generator</h2><button onclick="printIdCard()" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">Print A4 ID Card</button></div>
+          <select id="idcard-select" onchange="renderIdCard()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white max-w-md w-full"></select>
+          <div id="idcard-box" class="flex justify-center py-4"></div>
         </section>
 
-        <!-- 4. FEE MANAGEMENT -->
-        <section id="tab-fees" class="tab-panel hidden space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Fee Management &amp; Receipts</h2>
-              <p class="text-xs sm:text-sm text-slate-500">Track student tuition fees in ₹ INR, add late penalty if applicable, and print receipts.</p>
-            </div>
-            <button type="button" onclick="openCollectFeeModal()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm">
-              <i data-lucide="indian-rupee" class="w-4 h-4"></i><span>Collect Fee</span>
-            </button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80"><span class="text-xs font-semibold text-slate-500 uppercase">Total Expected</span><div id="fee-summary-total" class="font-display text-2xl font-bold text-slate-900 mt-2">₹0</div></div>
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80"><span class="text-xs font-semibold text-emerald-600 uppercase">Total Collected</span><div id="fee-summary-collected" class="font-display text-2xl font-bold text-emerald-700 mt-2">₹0</div></div>
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80"><span class="text-xs font-semibold text-amber-600 uppercase">Pending Dues</span><div id="fee-summary-pending" class="font-display text-2xl font-bold text-amber-600 mt-2">₹0</div></div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-              <h3 class="font-display font-bold text-slate-900">Student Fee Ledger</h3>
-              <div class="flex gap-2">
-                <input id="fee-search" type="text" oninput="renderFeeLedger()" placeholder="Search student..." class="px-3 py-1.5 text-sm border border-slate-200 rounded-xl" />
-                <select id="fee-status-filter" onchange="renderFeeLedger()" class="px-3 py-1.5 text-sm border border-slate-200 rounded-xl bg-white"><option value="ALL">All</option><option value="Paid">Paid</option><option value="Partial">Partial</option><option value="Pending">Pending</option></select>
-              </div>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-sm whitespace-nowrap">
-                <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold border-b border-slate-100">
-                  <tr><th class="px-5 py-3">Student</th><th class="px-4 py-3">Course</th><th class="px-4 py-3 text-right">Total</th><th class="px-4 py-3 text-right">Paid</th><th class="px-4 py-3 text-right">Due</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Action</th></tr>
-                </thead>
-                <tbody id="fee-ledger-body" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-100"><h3 class="font-display font-bold text-slate-900">Payment Receipts History</h3></div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-sm whitespace-nowrap">
-                <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold border-b border-slate-100">
-                  <tr>
-                    <th class="px-5 py-3">Receipt No.</th>
-                    <th class="px-4 py-3">Student</th>
-                    <th class="px-4 py-3">Date</th>
-                    <th class="px-4 py-3">Mode</th>
-                    <th class="px-4 py-3 text-right">Fee</th>
-                    <th class="px-4 py-3 text-right">Penalty</th>
-                    <th class="px-4 py-3 text-right">Total Paid</th>
-                    <th class="px-4 py-3">Remarks</th>
-                    <th class="px-4 py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="payment-history-body" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
+        <!-- 4. Fees -->
+        <section id="tab-fees" class="tab-panel hidden space-y-4">
+          <div class="flex justify-between items-center"><h2 class="font-display text-xl font-bold">Fee Management & Receipts</h2><button onclick="openCollectFeeModal()" class="bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">Collect Fee + Penalty</button></div>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+              <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b"><tr><th class="px-4 py-3">Receipt</th><th class="px-4 py-3">Student</th><th class="px-4 py-3 text-right">Fee</th><th class="px-4 py-3 text-right">Penalty</th><th class="px-4 py-3 text-right">Total Paid</th><th class="px-4 py-3 text-right">Actions</th></tr></thead>
+              <tbody id="payments-body" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </section>
 
-        <!-- 5. ATTENDANCE TRACKER -->
-        <section id="tab-attendance" class="tab-panel hidden space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Attendance Tracker</h2>
-              <p class="text-xs sm:text-sm text-slate-500">Mark daily attendance and view live percentage &amp; monthly summary.</p>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="markAllAttendance('Present')" class="text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">Mark All Present</button>
-              <button type="button" onclick="saveAttendance()" class="inline-flex items-center gap-1.5 bg-indigo-600 text-white text-sm font-semibold px-4 py-2 rounded-xl"><i data-lucide="save" class="w-4 h-4"></i> Save</button>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Course / Batch Filter</label><select id="att-course-filter" onchange="renderAttendanceList()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option value="ALL">All Courses</option></select></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Date</label><input id="att-date" type="date" onchange="renderAttendanceList()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white" /></div>
-            <div class="flex items-center justify-between bg-slate-50 rounded-xl px-4 py-2 border border-slate-200 text-center">
-              <div><div id="att-count-present" class="text-sm font-bold text-emerald-600">0</div><div class="text-[10px] text-slate-500">Present</div></div>
-              <div><div id="att-count-absent" class="text-sm font-bold text-rose-600">0</div><div class="text-[10px] text-slate-500">Absent</div></div>
-              <div><div id="att-count-late" class="text-sm font-bold text-amber-600">0</div><div class="text-[10px] text-slate-500">Late</div></div>
-              <div class="pl-3 border-l border-slate-200"><div id="att-pct-summary" class="text-sm font-bold text-indigo-600">0%</div><div class="text-[10px] text-slate-500">Rate</div></div>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-sm whitespace-nowrap">
-                <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold border-b border-slate-100">
-                  <tr><th class="px-5 py-3">Student ID</th><th class="px-4 py-3">Student Name</th><th class="px-4 py-3">Course</th><th class="px-4 py-3">Batch</th><th class="px-4 py-3 text-center">Status</th><th class="px-4 py-3 text-right">Monthly Avg</th></tr>
-                </thead>
-                <tbody id="attendance-table-body" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
+        <!-- 5. Attendance -->
+        <section id="tab-attendance" class="tab-panel hidden space-y-4">
+          <div class="flex justify-between items-center"><h2 class="font-display text-xl font-bold">Attendance Tracker</h2><input id="att-date" type="date" onchange="renderAttendance()" class="px-3 py-2 text-sm border rounded-xl bg-white" /></div>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+              <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b"><tr><th class="px-4 py-3">Student</th><th class="px-4 py-3">Batch</th><th class="px-4 py-3 text-right">Status</th></tr></thead>
+              <tbody id="attendance-body" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </section>
 
-        <!-- 6. COURSES & BATCHES -->
-        <section id="tab-courses" class="tab-panel hidden space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Courses &amp; Batches</h2>
-              <p class="text-xs sm:text-sm text-slate-500">Manage ADCA, DCA, Tally Prime, CCC, Typing, PowerPoint with teacher &amp; batch timing.</p>
-            </div>
-            <button type="button" onclick="openCourseModal()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl"><i data-lucide="plus-circle" class="w-4 h-4"></i> Add Course</button>
-          </div>
-          <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <!-- 6. Courses -->
+        <section id="tab-courses" class="tab-panel hidden space-y-4">
+          <h2 class="font-display text-xl font-bold">Courses & Hourly Batches (7 AM – 6 PM)</h2>
+          <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- 7. EXAMS, TESTS & RESULTS -->
-        <section id="tab-exams" class="tab-panel hidden space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Exams, Tests &amp; Results</h2>
-              <p class="text-xs sm:text-sm text-slate-500">Record student marks, auto-calculate percentage &amp; grade, and print marksheets.</p>
-            </div>
-            <button type="button" onclick="openAddTestModal()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl"><i data-lucide="file-plus-2" class="w-4 h-4"></i> Add Result</button>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-sm whitespace-nowrap">
-                <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold border-b border-slate-100">
-                  <tr><th class="px-5 py-3">Student</th><th class="px-4 py-3">Course</th><th class="px-4 py-3">Exam / Test</th><th class="px-4 py-3">Date</th><th class="px-4 py-3 text-center">Marks</th><th class="px-4 py-3">Grade</th><th class="px-4 py-3 text-right">Actions</th></tr>
-                </thead>
-                <tbody id="tests-table-body" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
+        <!-- 7. Exams -->
+        <section id="tab-exams" class="tab-panel hidden space-y-4">
+          <div class="flex justify-between items-center"><h2 class="font-display text-xl font-bold">Exams & Results</h2><button onclick="openModal('modal-test')" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">+ Add Result</button></div>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+              <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b"><tr><th class="px-4 py-3">Student</th><th class="px-4 py-3">Exam</th><th class="px-4 py-3">Marks</th><th class="px-4 py-3 text-right">Actions</th></tr></thead>
+              <tbody id="tests-body" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </section>
 
-        <!-- 8. CERTIFICATES -->
-        <section id="tab-certificates" class="tab-panel hidden space-y-5">
-          <div>
-            <h2 class="font-display text-xl font-bold text-slate-900">Certificates Generator</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Generate and print official Course Completion / Excellence Certificates with logo.</p>
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
-              <h3 class="font-display font-bold text-slate-900 text-sm">Certificate Details</h3>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Select Student</label><select id="cert-student" onchange="fillCertDefaults()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"></select></div>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Certificate No.</label><input id="cert-no" type="text" value="GCC-CERT-2026-001" class="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-xl" /></div>
-              <div class="grid grid-cols-2 gap-3">
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Duration</label><input id="cert-duration" type="text" value="12 Months" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Grade</label><select id="cert-grade" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option>A+ (Excellent)</option><option>A (Very Good)</option><option>B+ (Good)</option><option>B (Pass)</option></select></div>
-              </div>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Issue Date</label><input id="cert-date" type="date" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-              <button type="button" onclick="generateCertificatePreview()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2"><i data-lucide="printer" class="w-4 h-4"></i> Preview &amp; Print Certificate</button>
-            </div>
-            <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/80 flex items-center justify-center text-center">
-              <div class="max-w-md space-y-2">
-                <i data-lucide="award" class="w-12 h-12 text-amber-500 mx-auto"></i>
-                <h4 class="font-display font-bold text-slate-800">Ready to Issue Certificate</h4>
-                <p class="text-xs text-slate-500">Choose a student on the left and click <strong>Preview &amp; Print Certificate</strong> to open the high-resolution printable template.</p>
-              </div>
-            </div>
+        <!-- 8. Certificates -->
+        <section id="tab-certificates" class="tab-panel hidden space-y-4">
+          <h2 class="font-display text-xl font-bold">Certificates (A4 + Watermark)</h2>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 max-w-md space-y-3">
+            <select id="cert-student" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"></select>
+            <input id="cert-grade" type="text" value="A+ (Excellent)" class="w-full px-3 py-2 text-sm border rounded-xl" />
+            <button onclick="printCertificate()" class="w-full bg-amber-600 text-white text-sm font-semibold py-2.5 rounded-xl">Print A4 Certificate</button>
           </div>
         </section>
 
-        <!-- 9. ACCOUNTS & EXPENSES -->
-        <section id="tab-accounts" class="tab-panel hidden space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Expenses &amp; Income / Accounts</h2>
-              <p class="text-xs sm:text-sm text-slate-500">Track daily institute income (Fees + Penalties + Other), rent, electricity, salary &amp; net profit.</p>
-            </div>
-            <button type="button" onclick="openModal('modal-expense')" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl"><i data-lucide="plus" class="w-4 h-4"></i> Add Entry</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80"><span class="text-xs font-semibold text-emerald-600 uppercase">Total Income (Fees + Penalties + Other)</span><div id="acc-income" class="font-display text-2xl font-bold text-emerald-700 mt-2">₹0</div></div>
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80"><span class="text-xs font-semibold text-rose-600 uppercase">Total Expenses</span><div id="acc-expense" class="font-display text-2xl font-bold text-rose-600 mt-2">₹0</div></div>
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80"><span class="text-xs font-semibold text-indigo-600 uppercase">Net Profit</span><div id="acc-profit" class="font-display text-2xl font-bold text-indigo-700 mt-2">₹0</div></div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-sm whitespace-nowrap">
-                <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold border-b border-slate-100">
-                  <tr><th class="px-5 py-3">Date</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">Category</th><th class="px-4 py-3">Description</th><th class="px-4 py-3 text-right">Amount</th><th class="px-4 py-3 text-right">Delete</th></tr>
-                </thead>
-                <tbody id="accounts-table-body" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
+        <!-- 9. Exam Call Letter -->
+        <section id="tab-examcall" class="tab-panel hidden space-y-4">
+          <h2 class="font-display text-xl font-bold">Exam Call Letter / Admit Card (A4)</h2>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 max-w-md space-y-3">
+            <select id="call-student" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"></select>
+            <input id="call-exam" type="text" value="Final Practical & Theory Examination" class="w-full px-3 py-2 text-sm border rounded-xl" />
+            <input id="call-date" type="date" class="w-full px-3 py-2 text-sm border rounded-xl" />
+            <input id="call-room" type="text" value="Lab 01 — Genius Computer Classes" class="w-full px-3 py-2 text-sm border rounded-xl" />
+            <button onclick="printExamCallLetter()" class="w-full bg-indigo-600 text-white text-sm font-semibold py-2.5 rounded-xl">Print Exam Call Letter</button>
           </div>
         </section>
 
-        <!-- 10. ENQUIRY / LEADS -->
-        <section id="tab-enquiries" class="tab-panel hidden space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Enquiry / Leads</h2>
-              <p class="text-xs sm:text-sm text-slate-500">Track walk-in &amp; phone enquiries and convert them to admissions with one click.</p>
-            </div>
-            <button type="button" onclick="openModal('modal-enquiry')" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl"><i data-lucide="plus" class="w-4 h-4"></i> Add Enquiry</button>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-sm whitespace-nowrap">
-                <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold border-b border-slate-100">
-                  <tr><th class="px-5 py-3">Lead Name</th><th class="px-4 py-3">Mobile</th><th class="px-4 py-3">Course Interest</th><th class="px-4 py-3">Follow-Up</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Actions</th></tr>
-                </thead>
-                <tbody id="enquiries-table-body" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
+        <!-- 10. Accounts -->
+        <section id="tab-accounts" class="tab-panel hidden space-y-4">
+          <div class="flex justify-between items-center"><h2 class="font-display text-xl font-bold">Accounts & Expenses</h2><button onclick="openModal('modal-txn')" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">+ Add Entry</button></div>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+              <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b"><tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">Description</th><th class="px-4 py-3 text-right">Amount</th><th class="px-4 py-3 text-right">Delete</th></tr></thead>
+              <tbody id="txns-body" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </section>
 
-        <!-- 11. SETTINGS & SECURITY -->
-        <section id="tab-settings" class="tab-panel hidden space-y-6">
-          <div>
-            <h2 class="font-display text-xl font-bold text-slate-900">Settings &amp; Security</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Configure institute details, logo, Admin ID &amp; Password, and backup/restore data.</p>
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Institute Profile & Logo -->
-            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 space-y-4">
-              <h3 class="font-display font-bold text-slate-900 flex items-center gap-2"><i data-lucide="building-2" class="w-4 h-4 text-indigo-600"></i> Institute Profile &amp; Logo</h3>
-              <form onsubmit="saveInstituteSettings(event)" class="space-y-3">
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Institute Name</label><input id="set-inst-name" required type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tagline</label><input id="set-inst-tagline" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Address</label><input id="set-inst-address" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label><input id="set-inst-phone" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-                <div class="pt-1">
-                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Institute Logo (Defaults to ./logo.jpeg)</label>
-                  <div class="flex flex-wrap items-center gap-3">
-                    <div class="w-12 h-12 rounded-xl border border-slate-200 bg-slate-50 p-1 flex items-center justify-center overflow-hidden shrink-0">
-                      <img data-erp-logo src="./logo.jpeg" alt="Logo Preview" class="w-full h-full object-contain" onerror="handleLogoFallback(this)" />
-                      <div data-logo-fallback class="hidden w-full h-full rounded-lg bg-indigo-600 text-white font-display font-bold text-xs items-center justify-center">GCC</div>
-                    </div>
-                    <input type="file" accept="image/*" onchange="handleInstituteLogoUpload(event)" class="text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700" />
-                    <button type="button" onclick="resetInstituteLogo()" class="text-xs font-semibold text-rose-600 hover:underline">Reset Logo</button>
-                  </div>
-                </div>
-                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl">Save Institute Info</button>
-              </form>
-            </div>
-
-            <!-- Change Admin ID & Password -->
-            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 space-y-4">
-              <h3 class="font-display font-bold text-slate-900 flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4 text-emerald-600"></i> Change Admin ID &amp; Password</h3>
-              <form onsubmit="handleChangeAdminCreds(event)" class="space-y-3">
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Current Password *</label><input id="chg-old-pass" required type="password" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">New Admin ID / Username *</label><input id="chg-new-id" required type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-                <div class="grid grid-cols-2 gap-3">
-                  <div><label class="block text-xs font-semibold text-slate-700 mb-1">New Password *</label><input id="chg-new-pass" required minlength="4" type="password" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-                  <div><label class="block text-xs font-semibold text-slate-700 mb-1">New 4-Digit PIN *</label><input id="chg-new-pin" required pattern="[0-9]{4}" maxlength="4" type="text" class="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-xl" /></div>
-                </div>
-                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl">Update Login Credentials</button>
-              </form>
-            </div>
-
-            <!-- Backup / Restore / Reset -->
-            <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h3 class="font-display font-bold text-slate-900">Data Backup &amp; Maintenance</h3>
-                <p class="text-xs text-slate-500">Download a complete JSON backup, restore from file, or reset demo data.</p>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="exportBackupJSON()" class="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl hover:bg-slate-800"><i data-lucide="download" class="w-4 h-4"></i> Backup JSON</button>
-                <label class="cursor-pointer inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-4 py-2.5 rounded-xl hover:bg-indigo-100">
-                  <i data-lucide="upload" class="w-4 h-4"></i> Restore JSON
-                  <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
-                </label>
-                <button type="button" onclick="openModal('modal-reset')" class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold px-4 py-2.5 rounded-xl hover:bg-rose-100"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Demo Data</button>
-              </div>
-            </div>
+        <!-- 11. Enquiries -->
+        <section id="tab-enquiries" class="tab-panel hidden space-y-4">
+          <div class="flex justify-between items-center"><h2 class="font-display text-xl font-bold">Enquiry / Leads</h2><button onclick="openModal('modal-enq')" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">+ Add Lead</button></div>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+              <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b"><tr><th class="px-4 py-3">Name</th><th class="px-4 py-3">Mobile</th><th class="px-4 py-3">Course</th><th class="px-4 py-3 text-right">Delete</th></tr></thead>
+              <tbody id="enquiries-body" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </section>
 
+        <!-- 12. Settings -->
+        <section id="tab-settings" class="tab-panel hidden space-y-4">
+          <h2 class="font-display text-xl font-bold">Settings & Backup</h2>
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 max-w-xl space-y-3">
+            <input id="set-name" type="text" placeholder="Institute Name" class="w-full px-3 py-2 text-sm border rounded-xl" />
+            <input id="set-address" type="text" placeholder="Address" class="w-full px-3 py-2 text-sm border rounded-xl" />
+            <input id="set-phone" type="text" placeholder="Phone" class="w-full px-3 py-2 text-sm border rounded-xl" />
+            <input id="set-logo-url" type="text" placeholder="Optional Logo URL (defaults to ./logo.jpeg)" class="w-full px-3 py-2 text-sm border rounded-xl" />
+            <div class="flex gap-2 pt-2">
+              <button onclick="saveSettings()" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl">Save Settings</button>
+              <button onclick="exportBackup()" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl">Download JSON Backup</button>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
 
-  <!-- ==================== MODALS ==================== -->
-
-  <!-- Admission Modal -->
-  <div id="modal-admission" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden my-auto">
-      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <h3 id="admission-modal-title" class="font-display font-bold text-slate-900 text-lg">New Student Admission</h3>
-        <button type="button" onclick="closeModal('modal-admission')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <!-- MODALS -->
+  <div id="modal-admission" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+    <form onsubmit="saveStudent(event)" class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-3">
+      <h3 class="font-display font-bold text-lg">Student Admission</h3>
+      <input id="stu-name" required placeholder="Full Name" class="w-full px-3 py-2 text-sm border rounded-xl" />
+      <input id="stu-father" required placeholder="Father's Name" class="w-full px-3 py-2 text-sm border rounded-xl" />
+      <div class="grid grid-cols-2 gap-3">
+        <input id="stu-mobile" required placeholder="Mobile" class="px-3 py-2 text-sm border rounded-xl" />
+        <input id="stu-aadhar" placeholder="Aadhaar (e.g. XXXX XXXX 1234)" class="px-3 py-2 text-sm border rounded-xl" />
       </div>
-      <form id="admission-form" onsubmit="handleSaveStudent(event)" class="p-6 space-y-4">
-        <input type="hidden" id="edit-student-id" />
-        <input type="hidden" id="stu-photo-data" />
-        <div class="flex items-center gap-4 pb-2 border-b border-slate-100">
-          <div id="stu-photo-preview" class="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-400 overflow-hidden shrink-0">
-            <i data-lucide="camera" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Student Passport Photo (Optional)</label>
-            <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700" />
-          </div>
+      <div class="grid grid-cols-2 gap-3">
+        <select id="stu-course" onchange="syncCourseFee()" class="px-3 py-2 text-sm border rounded-xl bg-white"></select>
+        <select id="stu-batch" class="px-3 py-2 text-sm border rounded-xl bg-white"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <input id="stu-fee" required type="number" placeholder="Total Fee (₹)" class="px-3 py-2 text-sm border rounded-xl" />
+        <input id="stu-paid" type="number" value="0" placeholder="Paid Fee (₹)" class="px-3 py-2 text-sm border rounded-xl" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-admission')" class="px-4 py-2 text-sm text-slate-600">Cancel</button>
+        <button type="submit" class="px-5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-xl">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="modal-fee" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+    <form onsubmit="collectFee(event)" class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
+      <h3 class="font-display font-bold text-lg">Collect Fee + Penalty</h3>
+      <select id="fee-student" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"></select>
+      <div class="grid grid-cols-2 gap-3">
+        <input id="fee-amount" required type="number" min="0" placeholder="Fee Amount (₹)" class="px-3 py-2 text-sm border rounded-xl" />
+        <input id="fee-penalty" type="number" min="0" value="0" placeholder="Penalty (₹)" class="px-3 py-2 text-sm border rounded-xl" />
+      </div>
+      <select id="fee-mode" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"><option>UPI</option><option>Cash</option><option>Bank Transfer</option></select>
+      <input id="fee-remarks" placeholder="Remarks" class="w-full px-3 py-2 text-sm border rounded-xl" />
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-fee')" class="px-4 py-2 text-sm text-slate-600">Cancel</button>
+        <button type="submit" class="px-5 py-2 text-sm font-semibold bg-emerald-600 text-white rounded-xl">Save & Print</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="modal-test" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+    <form onsubmit="saveTest(event)" class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
+      <h3 class="font-display font-bold text-lg">Add Exam Result</h3>
+      <select id="test-student" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"></select>
+      <input id="test-title" required placeholder="Exam Title" class="w-full px-3 py-2 text-sm border rounded-xl" />
+      <div class="grid grid-cols-2 gap-3">
+        <input id="test-score" required type="number" placeholder="Marks" class="px-3 py-2 text-sm border rounded-xl" />
+        <input id="test-max" required type="number" value="100" placeholder="Max Marks" class="px-3 py-2 text-sm border rounded-xl" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-test')" class="px-4 py-2 text-sm text-slate-600">Cancel</button>
+        <button type="submit" class="px-5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-xl">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="modal-txn" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+    <form onsubmit="saveTxn(event)" class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
+      <h3 class="font-display font-bold text-lg">Add Income / Expense</h3>
+      <select id="txn-type" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"><option>Expense</option><option>Income</option></select>
+      <input id="txn-desc" required placeholder="Description" class="w-full px-3 py-2 text-sm border rounded-xl" />
+      <input id="txn-amount" required type="number" placeholder="Amount (₹)" class="w-full px-3 py-2 text-sm border rounded-xl" />
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-txn')" class="px-4 py-2 text-sm text-slate-600">Cancel</button>
+        <button type="submit" class="px-5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-xl">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="modal-enq" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+    <form onsubmit="saveEnq(event)" class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
+      <h3 class="font-display font-bold text-lg">Add Enquiry</h3>
+      <input id="enq-name" required placeholder="Name" class="w-full px-3 py-2 text-sm border rounded-xl" />
+      <input id="enq-mobile" required placeholder="Mobile" class="w-full px-3 py-2 text-sm border rounded-xl" />
+      <select id="enq-course" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"></select>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-enq')" class="px-4 py-2 text-sm text-slate-600">Cancel</button>
+        <button type="submit" class="px-5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-xl">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="modal-print" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden my-auto">
+      <div class="px-5 py-3 bg-slate-900 text-white flex justify-between items-center no-print">
+        <span class="text-sm font-semibold">A4 Print Preview</span>
+        <div class="flex gap-2">
+          <button onclick="window.print()" class="bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Print A4</button>
+          <button onclick="closeModal('modal-print')" class="text-slate-300 hover:text-white px-2">✕</button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label><input id="stu-name" required type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Father's Name *</label><input id="stu-father" required type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number *</label><input id="stu-mobile" required type="tel" maxlength="10" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Number</label><input id="stu-whatsapp" type="tel" maxlength="10" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Aadhar Number *</label><input id="stu-aadhar" required type="text" maxlength="20" placeholder="XXXX XXXX XXXX" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Admission Date *</label><input id="stu-date" required type="date" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Course *</label><select id="stu-course" required onchange="autoFillCourseFee()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"></select></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Batch Timing (7 AM – 6 PM) *</label><select id="stu-batch" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"></select></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Total Fee (₹) *</label><input id="stu-fee" required type="number" min="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Paid Fee (₹)</label><input id="stu-paid" type="number" min="0" value="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Address</label><input id="stu-address" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-        </div>
-        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-admission')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
-          <button type="submit" class="px-5 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl">Save Admission</button>
-        </div>
-      </form>
+      </div>
+      <div id="print-area" class="p-6 bg-white"></div>
     </div>
   </div>
 
-  <!-- Collect Fee Modal -->
-  <div id="modal-collect-fee" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
-      <div class="px-6 py-4 bg-emerald-600 text-white flex items-center justify-between">
-        <h3 class="font-display font-bold text-lg">Collect Fee</h3>
-        <button type="button" onclick="closeModal('modal-collect-fee')" class="text-emerald-100 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="handleCollectFee(event)" class="p-6 space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Select Student *</label>
-          <select id="pay-student-id" required onchange="updateDueHint()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"></select>
-          <p id="pay-due-hint" class="text-xs text-amber-600 font-medium mt-1"></p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹) *</label><input id="pay-amount" required type="number" min="0" oninput="updatePayTotalHint()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Penalty (₹)</label><input id="pay-penalty" type="number" min="0" value="0" oninput="updatePayTotalHint()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mode *</label><select id="pay-mode" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option>UPI</option><option>Cash</option><option>Bank Transfer</option></select></div>
-        </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 flex items-center justify-between text-xs">
-          <span class="text-slate-600 font-medium">Total Payable (Fee + Penalty)</span>
-          <strong id="pay-total-preview" class="text-sm text-emerald-700 font-display">₹0</strong>
-        </div>
-        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Date *</label><input id="pay-date" required type="date" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Remarks</label><input id="pay-remarks" type="text" placeholder="e.g., 2nd Installment" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modal-collect-fee')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
-          <button type="submit" class="px-5 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">Record &amp; Print Receipt</button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
 
-  <!-- Course Modal -->
-  <div id="modal-course" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
-      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-display font-bold text-slate-900">Add Course &amp; Batch</h3>
-        <button type="button" onclick="closeModal('modal-course')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="handleSaveCourse(event)" class="p-6 space-y-3.5">
-        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Course Name *</label><input id="course-name" required type="text" placeholder="e.g., ADCA" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Duration *</label><input id="course-duration" required type="text" placeholder="12 Months" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Fee (₹) *</label><input id="course-fee" required type="number" min="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-        </div>
-        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Teacher Name</label><input id="course-teacher" type="text" placeholder="e.g., Vivek Sir" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Batch Timings (comma separated) *</label><input id="course-batches" required type="text" placeholder="7:00 AM - 8:00 AM, 4:00 PM - 5:00 PM" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Syllabus Tags (comma separated)</label><input id="course-syllabus" type="text" placeholder="MS Office, Tally, Photoshop" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modal-course')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
-          <button type="submit" class="px-5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-xl">Save Course</button>
-        </div>
-      </form>
-    </div>
-  </div>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAs-X6uiy3MmfVF4JYOwIicBt-z5JmRj9M",
+      authDomain: "genius-computer-erp.firebaseapp.com",
+      databaseURL: "https://genius-computer-erp-default-rtdb.firebaseio.com",
+      projectId: "genius-computer-erp",
+      storageBucket: "genius-computer-erp.firebasestorage.app",
+      messagingSenderId: "549127108006",
+      appId: "1:549127108006:web:0df69df08f58c4757fcb67"
+    };
 
-  <!-- Add Test Result Modal -->
-  <div id="modal-add-test" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
-      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-display font-bold text-slate-900">Record Exam / Test Result</h3>
-        <button type="button" onclick="closeModal('modal-add-test')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="handleAddTest(event)" class="p-6 space-y-3.5">
-        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Student *</label><select id="test-student-id" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"></select></div>
-        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Test / Exam Name *</label><input id="test-title" required type="text" placeholder="e.g., PowerPoint Practical Exam" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-        <div class="grid grid-cols-3 gap-3">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Marks *</label><input id="test-score" required type="number" min="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Out Of *</label><input id="test-max" required type="number" min="1" value="100" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Date *</label><input id="test-date" required type="date" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modal-add-test')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
-          <button type="submit" class="px-5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-xl">Save Result</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Expense / Income Modal -->
-  <div id="modal-expense" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
-      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-display font-bold text-slate-900">Add Income / Expense</h3>
-        <button type="button" onclick="closeModal('modal-expense')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="handleAddTransaction(event)" class="p-6 space-y-3.5">
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Type *</label><select id="txn-type" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option value="Expense">Expense</option><option value="Income">Income</option></select></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label><select id="txn-cat" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option>Rent</option><option>Electricity</option><option>Staff Salary</option><option>Internet</option><option>Maintenance</option><option>Other Income</option></select></div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹) *</label><input id="txn-amount" required type="number" min="1" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Date *</label><input id="txn-date" required type="date" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-        </div>
-        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Description *</label><input id="txn-desc" required type="text" placeholder="e.g., Monthly broadband bill" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modal-expense')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
-          <button type="submit" class="px-5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-xl">Save Entry</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Enquiry Modal -->
-  <div id="modal-enquiry" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
-      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-display font-bold text-slate-900">Add New Enquiry / Lead</h3>
-        <button type="button" onclick="closeModal('modal-enquiry')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="handleAddEnquiry(event)" class="p-6 space-y-3.5">
-        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label><input id="enq-name" required type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mobile *</label><input id="enq-mobile" required type="tel" maxlength="10" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Course Interest *</label><select id="enq-course" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"></select></div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Follow-Up Date</label><input id="enq-date" type="date" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Status</label><select id="enq-status" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option>Hot</option><option>Warm</option><option>Cold</option></select></div>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modal-enquiry')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
-          <button type="submit" class="px-5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-xl">Save Lead</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Printable Preview Modal -->
-  <div id="modal-print" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden my-auto">
-      <div class="px-5 py-3 bg-slate-800 text-white flex items-center justify-between no-print">
-        <span id="print-modal-title" class="text-sm font-semibold">Print Preview</span>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold px-3 py-1.5 rounded-lg"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / Save PDF</button>
-          <button type="button" onclick="closeModal('modal-print')" class="text-slate-300 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
-        </div>
-      </div>
-      <div id="print-area" class="p-6 sm:p-8 bg-white"></div>
-    </div>
-  </div>
-
-  <!-- Reset Confirmation Modal -->
-  <div id="modal-reset" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center">
-      <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
-      <h3 class="font-display font-bold text-slate-900 text-lg">Reset Demo Data?</h3>
-      <p class="text-xs text-slate-500 mt-1">This resets students, fees, courses, and accounts to default demo records while keeping your Admin login intact.</p>
-      <div class="mt-5 flex justify-center gap-2">
-        <button type="button" onclick="closeModal('modal-reset')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
-        <button type="button" onclick="confirmResetData()" class="px-4 py-2 text-sm font-semibold bg-rose-600 text-white rounded-xl hover:bg-rose-700">Yes, Reset</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== JAVASCRIPT ==================== -->
-  <script>
-    const DATA_KEY = 'genius_erp_v3_data';
-    const AUTH_KEY = 'genius_erp_v3_admin';
-    const SESSION_KEY = 'genius_erp_v3_session';
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
 
     const HOURLY_BATCHES = [
-      '7:00 AM - 8:00 AM',
-      '8:00 AM - 9:00 AM',
-      '9:00 AM - 10:00 AM',
-      '10:00 AM - 11:00 AM',
-      '11:00 AM - 12:00 PM',
-      '12:00 PM - 1:00 PM',
-      '1:00 PM - 2:00 PM',
-      '2:00 PM - 3:00 PM',
-      '3:00 PM - 4:00 PM',
-      '4:00 PM - 5:00 PM',
-      '5:00 PM - 6:00 PM'
+      "7:00 AM - 8:00 AM", "8:00 AM - 9:00 AM", "9:00 AM - 10:00 AM",
+      "10:00 AM - 11:00 AM", "11:00 AM - 12:00 PM", "12:00 PM - 1:00 PM",
+      "1:00 PM - 2:00 PM", "2:00 PM - 3:00 PM", "3:00 PM - 4:00 PM",
+      "4:00 PM - 5:00 PM", "5:00 PM - 6:00 PM"
     ];
 
-    function formatINR(n) {
-      return '₹' + Number(n || 0).toLocaleString('en-IN');
+    const DEFAULT_STATE = {
+      settings: { name: "Genius Computer Classes", address: "Ratanpura, Mau, Uttar Pradesh", phone: "+91 98765 43210", logoUrl: "./logo.jpeg" },
+      courses: [
+        { name: "ADCA", duration: "12 Months", fee: 7500 },
+        { name: "DCA", duration: "6 Months", fee: 4500 },
+        { name: "Tally Prime", duration: "3 Months", fee: 3800 },
+        { name: "CCC", duration: "3 Months", fee: 2800 },
+        { name: "Typing", duration: "2 Months", fee: 1800 }
+      ],
+      students: [], payments: [], attendance: {}, tests: [], transactions: [], enquiries: []
+    };
+
+    let state = structuredClone(DEFAULT_STATE);
+    const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+    const getLogo = () => (state.settings?.logoUrl || "./logo.jpeg").trim();
+
+    function toast(msg, err = false) {
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg ${err ? "bg-rose-600" : "bg-slate-900"}`;
+      el.textContent = msg;
+      document.getElementById("toast-container").appendChild(el);
+      setTimeout(() => el.remove(), 3000);
     }
 
-    function escapeHtml(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function persistCloud() {
+      if (!auth.currentUser) return;
+      document.getElementById("sync-status").textContent = "Saving to Firebase...";
+      set(ref(db, "genius_erp_data"), state)
+        .then(() => { document.getElementById("sync-status").textContent = "Synced with Firebase Realtime DB"; })
+        .catch((e) => { document.getElementById("sync-status").textContent = "Sync error"; toast(e.message, true); });
     }
 
-    function getLogoSrc() {
-      return (state && state.settings && state.settings.logo) ? state.settings.logo : './logo.jpeg';
-    }
-
-    function handleLogoFallback(img) {
-      if (!img) return;
-      img.classList.add('hidden');
-      const fallback = img.nextElementSibling;
-      if (fallback && fallback.hasAttribute('data-logo-fallback')) {
-        fallback.classList.remove('hidden');
-        fallback.classList.add('flex');
+    window.handleFirebaseLogin = async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("login-error");
+      errEl.classList.add("hidden");
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("login-email").value.trim(), document.getElementById("login-pass").value);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
       }
-    }
+    };
 
-    function applyLogos() {
-      const src = getLogoSrc();
-      document.querySelectorAll('img[data-erp-logo]').forEach(function (img) {
-        img.classList.remove('hidden');
-        const fallback = img.nextElementSibling;
-        if (fallback && fallback.hasAttribute('data-logo-fallback')) {
-          fallback.classList.add('hidden');
-          fallback.classList.remove('flex');
-        }
-        img.src = src;
-      });
-    }
+    window.handleFirebaseLogout = () => signOut(auth);
 
-    function renderLogoBadgeHtml(sizeClass) {
-      const cls = sizeClass || 'w-12 h-12';
-      return (
-        '<div class="' + cls + ' rounded-xl border border-slate-200 bg-white p-0.5 flex items-center justify-center overflow-hidden shrink-0">' +
-        '<img src="' + escapeHtml(getLogoSrc()) + '" alt="Logo" class="w-full h-full object-contain rounded-lg" onerror="handleLogoFallback(this)" />' +
-        '<div data-logo-fallback class="hidden w-full h-full rounded-lg bg-indigo-700 text-white font-display font-bold text-xs items-center justify-center">GCC</div>' +
-        '</div>'
-      );
-    }
-
-    function getDefaultData() {
-      const today = new Date().toISOString().split('T')[0];
-      return {
-        settings: {
-          name: 'Genius Computer Class',
-          tagline: 'Empowering Digital Careers • Ratanpura - Mau',
-          address: 'Ratanpura - Mau, Uttar Pradesh',
-          phone: '+91 98765 43210',
-          logo: ''
-        },
-        courses: [
-          { id: 'CRS-1', name: 'ADCA', duration: '12 Months', fee: 7500, teacher: 'Vivek Sir', batches: ['7:00 AM - 8:00 AM', '4:00 PM - 5:00 PM'], syllabus: ['MS Office', 'Tally Prime', 'Photoshop', 'CorelDRAW', 'Internet'] },
-          { id: 'CRS-2', name: 'DCA', duration: '6 Months', fee: 4500, teacher: 'Ankit Sir', batches: ['8:00 AM - 9:00 AM', '2:00 PM - 3:00 PM'], syllabus: ['Fundamentals', 'Windows', 'MS Word', 'Excel', 'PowerPoint'] },
-          { id: 'CRS-3', name: 'Tally Prime', duration: '3 Months', fee: 3800, teacher: 'Rajesh Sir', batches: ['9:00 AM - 10:00 AM', '5:00 PM - 6:00 PM'], syllabus: ['Accounting', 'GST Billing', 'Payroll', 'Inventory'] },
-          { id: 'CRS-4', name: 'CCC', duration: '3 Months', fee: 2800, teacher: 'Pooja Ma’am', batches: ['10:00 AM - 11:00 AM', '3:00 PM - 4:00 PM'], syllabus: ['NIELIT Syllabus', 'LibreOffice', 'Digital Finance'] },
-          { id: 'CRS-5', name: 'Typing', duration: '2 Months', fee: 1800, teacher: 'Ankit Sir', batches: ['7:00 AM - 8:00 AM', '11:00 AM - 12:00 PM'], syllabus: ['Hindi KrutiDev', 'English 40 WPM', 'Exam Practice'] },
-          { id: 'CRS-6', name: 'PowerPoint', duration: '1 Month', fee: 1500, teacher: 'Pooja Ma’am', batches: ['1:00 PM - 2:00 PM'], syllabus: ['Slide Design', 'Animations', 'Charts', 'Presentations'] }
-        ],
-        students: [
-          { id: 'GCC-2026-001', name: 'Aman Kumar Verma', fatherName: 'Rajesh Verma', mobile: '9876500001', whatsapp: '9876500001', aadhar: '[Aadhaar Redacted]', course: 'ADCA', batch: '7:00 AM - 8:00 AM', totalFee: 7500, paidAmount: 7500, admissionDate: '2026-11-05', address: 'Ratanpura, Mau', photo: '' },
-          { id: 'GCC-2026-002', name: 'Priya Kumari', fatherName: 'Sunil Prasad', mobile: '9876500002', whatsapp: '9876500002', aadhar: '[Aadhaar Redacted]', course: 'DCA', batch: '8:00 AM - 9:00 AM', totalFee: 4500, paidAmount: 3000, admissionDate: '2026-11-12', address: 'Mau, UP', photo: '' },
-          { id: 'GCC-2026-003', name: 'Rohit Singh', fatherName: 'Vikash Singh', mobile: '9876500003', whatsapp: '9876500003', aadhar: '[Aadhaar Redacted]', course: 'Tally Prime', batch: '5:00 PM - 6:00 PM', totalFee: 3800, paidAmount: 3800, admissionDate: '2026-11-18', address: 'Ratanpura, Mau', photo: '' },
-          { id: 'GCC-2026-004', name: 'Anjali Kumari', fatherName: 'Manoj Kumar', mobile: '9876500004', whatsapp: '9876500004', aadhar: '[Aadhaar Redacted]', course: 'ADCA', batch: '4:00 PM - 5:00 PM', totalFee: 7500, paidAmount: 2500, admissionDate: '2026-11-25', address: 'Mau, UP', photo: '' },
-          { id: 'GCC-2026-005', name: 'Deepak Kumar', fatherName: 'Ramesh Yadav', mobile: '9876500005', whatsapp: '9876500005', aadhar: '[Aadhaar Redacted]', course: 'CCC', batch: '10:00 AM - 11:00 AM', totalFee: 2800, paidAmount: 0, admissionDate: '2026-12-02', address: 'Ratanpura, Mau', photo: '' },
-          { id: 'GCC-2026-006', name: 'Neha Sharma', fatherName: 'Alok Sharma', mobile: '9876500006', whatsapp: '9876500006', aadhar: '[Aadhaar Redacted]', course: 'PowerPoint', batch: '1:00 PM - 2:00 PM', totalFee: 1500, paidAmount: 1500, admissionDate: '2026-12-06', address: 'Mau, UP', photo: '' }
-        ],
-        payments: [
-          { receiptNo: 'RCP-1001', studentId: 'GCC-2026-001', studentName: 'Aman Kumar Verma', course: 'ADCA', amount: 7500, penalty: 0, mode: 'UPI', date: '2026-12-01', remarks: 'Full Course Fee' },
-          { receiptNo: 'RCP-1002', studentId: 'GCC-2026-002', studentName: 'Priya Kumari', course: 'DCA', amount: 3000, penalty: 100, mode: 'Cash', date: '2026-12-10', remarks: '2nd Installment + Late Penalty' },
-          { receiptNo: 'RCP-1003', studentId: 'GCC-2026-003', studentName: 'Rohit Singh', course: 'Tally Prime', amount: 3800, penalty: 0, mode: 'UPI', date: '2026-11-18', remarks: 'Full Fee' },
-          { receiptNo: 'RCP-1004', studentId: 'GCC-2026-006', studentName: 'Neha Sharma', course: 'PowerPoint', amount: 1500, penalty: 0, mode: 'Cash', date: '2026-12-06', remarks: 'Full Fee' }
-        ],
-        attendance: {
-          [today]: {
-            'GCC-2026-001': 'Present',
-            'GCC-2026-002': 'Present',
-            'GCC-2026-003': 'Present',
-            'GCC-2026-004': 'Late',
-            'GCC-2026-005': 'Absent',
-            'GCC-2026-006': 'Present'
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("auth-screen").classList.add("hidden");
+        document.getElementById("erp-app").classList.remove("hidden");
+        document.getElementById("admin-email-badge").textContent = user.email;
+        const dataRef = ref(db, "genius_erp_data");
+        onValue(dataRef, (snap) => {
+          if (snap.exists()) {
+            state = { ...structuredClone(DEFAULT_STATE), ...snap.val() };
+            state.students ||= []; state.payments ||= []; state.tests ||= []; state.transactions ||= []; state.enquiries ||= []; state.attendance ||= {};
+          } else {
+            state = structuredClone(DEFAULT_STATE);
+            persistCloud();
           }
-        },
-        tests: [
-          { id: 'TST-1', studentId: 'GCC-2026-001', studentName: 'Aman Kumar Verma', course: 'ADCA', title: 'MS Office & PowerPoint Final', score: 92, max: 100, date: '2026-12-18' },
-          { id: 'TST-2', studentId: 'GCC-2026-003', studentName: 'Rohit Singh', course: 'Tally Prime', title: 'GST Billing Practical Exam', score: 88, max: 100, date: '2026-12-22' }
-        ],
-        transactions: [
-          { id: 'TXN-1', type: 'Expense', category: 'Rent', amount: 8500, date: '2026-12-05', desc: 'Institute Room Rent - Dec' },
-          { id: 'TXN-2', type: 'Expense', category: 'Electricity', amount: 2100, date: '2026-12-08', desc: 'Electricity Bill (Lab + AC)' },
-          { id: 'TXN-3', type: 'Expense', category: 'Internet', amount: 999, date: '2026-12-10', desc: 'Broadband Plan' },
-          { id: 'TXN-4', type: 'Income', category: 'Other Income', amount: 1200, date: '2026-12-14', desc: 'Form & Exam Registration Fees' }
-        ],
-        enquiries: [
-          { id: 'ENQ-1', name: 'Saurav Kumar', mobile: '9800001122', course: 'ADCA', date: '2026-12-30', status: 'Hot' },
-          { id: 'ENQ-2', name: 'Riya Kumari', mobile: '9800003344', course: 'Tally Prime', date: '2027-01-02', status: 'Warm' },
-          { id: 'ENQ-3', name: 'Mohit Raj', mobile: '9800005566', course: 'Typing', date: '2027-01-05', status: 'Cold' }
-        ]
-      };
-    }
-
-    let state = loadState();
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(DATA_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.settings && Array.isArray(parsed.students)) {
-            if (typeof parsed.settings.logo === 'undefined') parsed.settings.logo = '';
-            return parsed;
-          }
-        }
-      } catch (e) {
-        console.warn('Error loading state:', e);
-      }
-      const d = getDefaultData();
-      try { localStorage.setItem(DATA_KEY, JSON.stringify(d)); } catch (e) {}
-      return d;
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(DATA_KEY, JSON.stringify(state));
-      } catch (e) {
-        showToast('Could not save data (storage limit reached).', 'error');
-      }
-    }
-
-    function refreshIcons() {
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
-    }
-
-    // ==================== AUTH LOGIC ====================
-    function getAdmin() {
-      try {
-        const raw = localStorage.getItem(AUTH_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function initAuth() {
-      const admin = getAdmin();
-      const loggedIn = sessionStorage.getItem(SESSION_KEY) === 'true';
-      document.getElementById('auth-brand-name').textContent = state.settings.name;
-      applyLogos();
-
-      if (!admin) {
-        document.getElementById('auth-screen').classList.remove('hidden');
-        document.getElementById('erp-app').classList.add('hidden');
-        document.getElementById('setup-card').classList.remove('hidden');
-        document.getElementById('login-card').classList.add('hidden');
-        document.getElementById('forgot-card').classList.add('hidden');
-      } else if (!loggedIn) {
-        showLoginScreen();
+          renderAll();
+        });
       } else {
-        enterERP(admin);
+        document.getElementById("erp-app").classList.add("hidden");
+        document.getElementById("auth-screen").classList.remove("hidden");
       }
-      refreshIcons();
-    }
+    });
 
-    function showLoginScreen() {
-      document.getElementById('auth-screen').classList.remove('hidden');
-      document.getElementById('erp-app').classList.add('hidden');
-      document.getElementById('setup-card').classList.add('hidden');
-      document.getElementById('forgot-card').classList.add('hidden');
-      document.getElementById('login-card').classList.remove('hidden');
-      document.getElementById('login-error').classList.add('hidden');
-      refreshIcons();
-    }
+    window.switchTab = (tab) => {
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+      document.getElementById("tab-" + tab).classList.remove("hidden");
+      document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+    };
+    window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
+    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
 
-    function showForgotPinForm() {
-      document.getElementById('login-card').classList.add('hidden');
-      document.getElementById('forgot-card').classList.remove('hidden');
-      refreshIcons();
-    }
-
-    function togglePasswordVisibility(id) {
-      const el = document.getElementById(id);
-      if (el) el.type = el.type === 'password' ? 'text' : 'password';
-    }
-
-    function handleAdminSetup(e) {
-      e.preventDefault();
-      const name = document.getElementById('setup-name').value.trim();
-      const id = document.getElementById('setup-id').value.trim();
-      const pass = document.getElementById('setup-pass').value;
-      const confirm = document.getElementById('setup-confirm').value;
-      const pin = document.getElementById('setup-pin').value.trim();
-
-      if (pass !== confirm) {
-        showToast('Passwords do not match!', 'error');
-        return;
-      }
-      const adminObj = { name: name, id: id, pass: pass, pin: pin };
-      localStorage.setItem(AUTH_KEY, JSON.stringify(adminObj));
-      sessionStorage.setItem(SESSION_KEY, 'true');
-      showToast('Admin account created! Welcome to your ERP.');
-      enterERP(adminObj);
-    }
-
-    function handleAdminLogin(e) {
-      e.preventDefault();
-      const admin = getAdmin();
-      const id = document.getElementById('login-id').value.trim();
-      const pass = document.getElementById('login-pass').value;
-      const errEl = document.getElementById('login-error');
-
-      if (admin && id === admin.id && pass === admin.pass) {
-        sessionStorage.setItem(SESSION_KEY, 'true');
-        errEl.classList.add('hidden');
-        enterERP(admin);
-        showToast('Welcome back, ' + admin.name + '!');
-      } else {
-        errEl.textContent = 'Invalid Admin ID or Password. Please try again.';
-        errEl.classList.remove('hidden');
-      }
-    }
-
-    function handleResetPasswordWithPin(e) {
-      e.preventDefault();
-      const admin = getAdmin();
-      const pin = document.getElementById('reset-pin-input').value.trim();
-      const newPass = document.getElementById('reset-new-pass').value;
-      if (admin && pin === admin.pin) {
-        admin.pass = newPass;
-        localStorage.setItem(AUTH_KEY, JSON.stringify(admin));
-        document.getElementById('reset-pin-input').value = '';
-        document.getElementById('reset-new-pass').value = '';
-        showToast('Password reset successfully! Please login.');
-        showLoginScreen();
-      } else {
-        showToast('Incorrect Security PIN!', 'error');
-      }
-    }
-
-    function handleLogout() {
-      sessionStorage.removeItem(SESSION_KEY);
-      document.getElementById('login-pass').value = '';
-      showLoginScreen();
-      showToast('ERP locked safely.', 'info');
-    }
-
-    function enterERP(admin) {
-      document.getElementById('auth-screen').classList.add('hidden');
-      document.getElementById('erp-app').classList.remove('hidden');
-      document.getElementById('sidebar-admin-name').textContent = admin.name;
-      document.getElementById('dash-admin-name').textContent = admin.name;
-      document.getElementById('sidebar-admin-id').textContent = '@' + admin.id;
-      document.getElementById('sidebar-admin-avatar').textContent = admin.name.substring(0, 2).toUpperCase();
-      renderAll();
-    }
-
-    // ==================== UI HELPERS ====================
-    function showToast(msg, type) {
-      const t = type || 'success';
-      const c = document.getElementById('toast-container');
-      const cls = t === 'error' ? 'bg-rose-600 border-rose-300' : t === 'info' ? 'bg-indigo-600 border-indigo-300' : 'bg-slate-900 border-emerald-400';
-      const iconName = t === 'error' ? 'alert-circle' : 'check-circle-2';
-      const el = document.createElement('div');
-      el.className = 'pointer-events-auto text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border-l-4 ' + cls + ' flex items-center gap-2';
-      el.innerHTML = '<i data-lucide="' + iconName + '" class="w-4 h-4 shrink-0"></i><span>' + escapeHtml(msg) + '</span>';
-      c.appendChild(el);
-      refreshIcons();
-      setTimeout(function () { el.remove(); }, 3000);
-    }
-
-    function toggleSidebar(open) {
-      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
-      document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.add('hidden'); });
-      const target = document.getElementById('tab-' + tab);
-      if (target) target.classList.remove('hidden');
-      document.querySelectorAll('.nav-item').forEach(function (b) {
-        b.classList.toggle('active', b.dataset.tab === tab);
-      });
-      toggleSidebar(false);
-      renderAll();
-    }
-
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('hidden');
-      refreshIcons();
-    }
-
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
-    }
-
-    function handleGlobalSearch(q) {
-      if (!q.trim()) return;
-      switchTab('students');
-      document.getElementById('student-search').value = q;
-      renderStudentsTable();
-    }
-
-    function getFeeStatus(s) {
-      if (s.paidAmount >= s.totalFee && s.totalFee > 0) return 'Paid';
-      if (s.paidAmount > 0) return 'Partial';
-      return 'Pending';
-    }
-
-    function statusBadge(st) {
-      const m = {
-        Paid: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        Partial: 'bg-amber-50 text-amber-700 border-amber-200',
-        Pending: 'bg-rose-50 text-rose-700 border-rose-200'
-      };
-      return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ' + (m[st] || m.Pending) + '">' + escapeHtml(st) + '</span>';
-    }
-
-    function populateDropdowns() {
-      const prevStu = document.getElementById('idcard-student-select').value;
-      const prevCert = document.getElementById('cert-student').value;
-
-      const cOpts = state.courses.map(function (c) {
-        return '<option value="' + escapeHtml(c.name) + '">' + escapeHtml(c.name) + ' (' + formatINR(c.fee) + ')</option>';
-      }).join('');
-      const fOpts = '<option value="ALL">All Courses</option>' + state.courses.map(function (c) {
-        return '<option value="' + escapeHtml(c.name) + '">' + escapeHtml(c.name) + '</option>';
-      }).join('');
-      const bOpts = HOURLY_BATCHES.map(function (b) {
-        return '<option value="' + escapeHtml(b) + '">' + escapeHtml(b) + '</option>';
-      }).join('');
-      const sOpts = state.students.map(function (s) {
-        return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + ' (' + escapeHtml(s.id) + ' - ' + escapeHtml(s.course) + ')</option>';
-      }).join('');
-
-      document.getElementById('stu-course').innerHTML = cOpts;
-      document.getElementById('enq-course').innerHTML = state.courses.map(function (c) {
-        return '<option value="' + escapeHtml(c.name) + '">' + escapeHtml(c.name) + '</option>';
-      }).join('');
-      document.getElementById('student-course-filter').innerHTML = fOpts;
-      document.getElementById('att-course-filter').innerHTML = fOpts;
-      document.getElementById('stu-batch').innerHTML = bOpts;
-      document.getElementById('pay-student-id').innerHTML = sOpts;
-      document.getElementById('test-student-id').innerHTML = sOpts;
-      document.getElementById('idcard-student-select').innerHTML = sOpts;
-      document.getElementById('cert-student').innerHTML = sOpts;
-
-      if (prevStu && state.students.some(function (s) { return s.id === prevStu; })) {
-        document.getElementById('idcard-student-select').value = prevStu;
-      }
-      if (prevCert && state.students.some(function (s) { return s.id === prevCert; })) {
-        document.getElementById('cert-student').value = prevCert;
-      }
+    function openPrint(html) {
+      const logo = getLogo();
+      document.getElementById("print-area").innerHTML = `
+        <div class="print-watermark"><img src="${logo}" onerror="this.style.display='none'" alt="" /></div>
+        <div class="print-content">${html}</div>
+      `;
+      openModal("modal-print");
     }
 
     function renderAll() {
-      document.getElementById('auth-brand-name').textContent = state.settings.name;
-      document.getElementById('sidebar-brand-name').textContent = state.settings.name;
-      document.getElementById('header-institute-title').textContent = state.settings.name + ' ERP';
-      document.getElementById('dash-tagline').textContent = state.settings.tagline;
-      applyLogos();
+      document.querySelectorAll("[data-erp-name]").forEach((el) => el.textContent = state.settings.name);
+      document.querySelectorAll("[data-erp-logo]").forEach((el) => el.src = getLogo());
 
-      populateDropdowns();
-      renderDashboard();
-      renderStudentsTable();
-      renderIdCardPreview();
-      renderFeeLedger();
-      renderAttendanceList();
-      renderCourses();
-      renderTests();
-      renderAccounts();
-      renderEnquiries();
-      loadSettingsForm();
-      refreshIcons();
+      const courseOpts = state.courses.map((c) => `<option value="${c.name}">${c.name}</option>`).join("");
+      const batchOpts = HOURLY_BATCHES.map((b) => `<option value="${b}">${b}</option>`).join("");
+      const stuOpts = state.students.map((s) => `<option value="${s.id}">${s.name} (${s.id})</option>`).join("");
+
+      ["stu-course", "enq-course"].forEach((id) => document.getElementById(id).innerHTML = courseOpts);
+      document.getElementById("stu-batch").innerHTML = batchOpts;
+      ["fee-student", "test-student", "cert-student", "call-student", "idcard-select"].forEach((id) => document.getElementById(id).innerHTML = stuOpts);
+
+      const collected = state.students.reduce((a, s) => a + Number(s.paid || 0), 0);
+      const expected = state.students.reduce((a, s) => a + Number(s.fee || 0), 0);
+      const penalties = state.payments.reduce((a, p) => a + Number(p.penalty || 0), 0);
+      document.getElementById("kpi-students").textContent = state.students.length;
+      document.getElementById("kpi-collected").textContent = inr(collected);
+      document.getElementById("kpi-penalties").textContent = inr(penalties);
+      document.getElementById("kpi-pending").textContent = inr(Math.max(0, expected - collected));
+
+      document.getElementById("students-body").innerHTML = state.students.map((s) => `
+        <tr>
+          <td class="px-4 py-3 font-semibold">${s.name} <span class="text-xs font-mono text-indigo-600">${s.id}</span></td>
+          <td class="px-4 py-3">${s.course}</td>
+          <td class="px-4 py-3 text-xs">${s.batch}</td>
+          <td class="px-4 py-3 text-xs">${s.mobile}</td>
+          <td class="px-4 py-3 text-xs">${inr(s.paid)} / ${inr(s.fee)}</td>
+          <td class="px-4 py-3 text-right"><button onclick="deleteItem('students','${s.id}')" class="text-rose-600 text-xs font-semibold hover:underline">Delete</button></td>
+        </tr>`).join("");
+
+      document.getElementById("payments-body").innerHTML = state.payments.map((p) => `
+        <tr>
+          <td class="px-4 py-3 font-mono text-xs">${p.receipt}</td>
+          <td class="px-4 py-3 font-semibold">${p.studentName}</td>
+          <td class="px-4 py-3 text-right">${inr(p.amount)}</td>
+          <td class="px-4 py-3 text-right text-amber-600 font-semibold">${inr(p.penalty || 0)}</td>
+          <td class="px-4 py-3 text-right text-emerald-700 font-bold">${inr(Number(p.amount) + Number(p.penalty || 0))}</td>
+          <td class="px-4 py-3 text-right space-x-2">
+            <button onclick="printReceipt('${p.receipt}')" class="text-indigo-600 text-xs font-semibold hover:underline">Print A4</button>
+            <button onclick="deleteItem('payments','${p.receipt}')" class="text-rose-600 text-xs font-semibold hover:underline">Delete</button>
+          </td>
+        </tr>`).join("");
+
+      document.getElementById("courses-grid").innerHTML = state.courses.map((c) => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="font-display font-bold text-lg">${c.name}</div>
+          <div class="text-xs text-slate-500">${c.duration} • ${inr(c.fee)}</div>
+          <div class="text-[11px] text-indigo-700 mt-2">${HOURLY_BATCHES.join(" | ")}</div>
+        </div>`).join("");
+
+      document.getElementById("tests-body").innerHTML = state.tests.map((t) => `
+        <tr><td class="px-4 py-3">${t.studentName}</td><td class="px-4 py-3">${t.title}</td><td class="px-4 py-3">${t.score}/${t.max}</td><td class="px-4 py-3 text-right"><button onclick="deleteItem('tests','${t.id}')" class="text-rose-600 text-xs font-semibold">Delete</button></td></tr>`).join("");
+
+      document.getElementById("txns-body").innerHTML = state.transactions.map((t) => `
+        <tr><td class="px-4 py-3 text-xs">${t.date}</td><td class="px-4 py-3">${t.type}</td><td class="px-4 py-3">${t.desc}</td><td class="px-4 py-3 text-right font-semibold">${inr(t.amount)}</td><td class="px-4 py-3 text-right"><button onclick="deleteItem('transactions','${t.id}')" class="text-rose-600 text-xs font-semibold">Delete</button></td></tr>`).join("");
+
+      document.getElementById("enquiries-body").innerHTML = state.enquiries.map((e) => `
+        <tr><td class="px-4 py-3 font-semibold">${e.name}</td><td class="px-4 py-3">${e.mobile}</td><td class="px-4 py-3">${e.course}</td><td class="px-4 py-3 text-right"><button onclick="deleteItem('enquiries','${e.id}')" class="text-rose-600 text-xs font-semibold">Delete</button></td></tr>`).join("");
+
+      document.getElementById("set-name").value = state.settings.name || "";
+      document.getElementById("set-address").value = state.settings.address || "";
+      document.getElementById("set-phone").value = state.settings.phone || "";
+      document.getElementById("set-logo-url").value = state.settings.logoUrl || "./logo.jpeg";
+      renderIdCard();
+      renderAttendance();
     }
 
-    // ==================== 1. DASHBOARD ====================
-    function renderDashboard() {
-      const totalS = state.students.length;
-      const collected = state.students.reduce(function (a, s) { return a + Number(s.paidAmount || 0); }, 0);
-      const expected = state.students.reduce(function (a, s) { return a + Number(s.totalFee || 0); }, 0);
-      const pending = Math.max(0, expected - collected);
-      const pendingCnt = state.students.filter(function (s) { return s.paidAmount < s.totalFee; }).length;
-      const batches = state.courses.reduce(function (a, c) { return a + (c.batches ? c.batches.length : 0); }, 0);
-      const today = new Date().toISOString().split('T')[0];
-      const tAtt = Object.values(state.attendance[today] || {});
-      const attPct = tAtt.length ? Math.round((tAtt.filter(function (v) { return v === 'Present' || v === 'Late'; }).length / tAtt.length) * 100) : 0;
+    window.openAdmissionModal = () => { syncCourseFee(); openModal("modal-admission"); };
+    window.syncCourseFee = () => {
+      const c = state.courses.find((x) => x.name === document.getElementById("stu-course").value);
+      if (c) document.getElementById("stu-fee").value = c.fee;
+    };
 
-      document.getElementById('kpi-total-students').textContent = totalS;
-      document.getElementById('kpi-fees-collected').textContent = formatINR(collected);
-      document.getElementById('kpi-pending-dues').textContent = formatINR(pending);
-      document.getElementById('kpi-pending-count').textContent = pendingCnt;
-      document.getElementById('kpi-attendance-pct').textContent = attPct + '%';
-      document.getElementById('kpi-attendance-bar').style.width = attPct + '%';
-      document.getElementById('kpi-active-batches').textContent = batches;
-      document.getElementById('kpi-course-count').textContent = state.courses.length;
-
-      document.getElementById('badge-students').textContent = totalS;
-      document.getElementById('badge-dues').textContent = pendingCnt;
-      document.getElementById('badge-leads').textContent = state.enquiries.filter(function (e) { return e.status !== 'Converted'; }).length;
-
-      document.getElementById('dashboard-recent-table').innerHTML = state.students.slice(0, 5).map(function (s) {
-        return '<tr class="hover:bg-slate-50">' +
-          '<td class="px-5 py-3"><div class="font-semibold text-slate-900">' + escapeHtml(s.name) + '</div><div class="text-[11px] font-mono text-slate-400">' + escapeHtml(s.id) + '</div></td>' +
-          '<td class="px-4 py-3 text-xs font-semibold text-indigo-700">' + escapeHtml(s.course) + '</td>' +
-          '<td class="px-4 py-3 text-xs text-slate-600">' + escapeHtml(s.batch) + '</td>' +
-          '<td class="px-4 py-3 text-xs text-slate-500">' + escapeHtml(s.admissionDate) + '</td>' +
-          '<td class="px-4 py-3 text-right">' + statusBadge(getFeeStatus(s)) + '</td>' +
-          '</tr>';
-      }).join('');
-
-      const colors = ['bg-indigo-500', 'bg-violet-500', 'bg-emerald-500', 'bg-sky-500', 'bg-amber-500', 'bg-rose-500'];
-      document.getElementById('course-distribution-bars').innerHTML = state.courses.map(function (c, i) {
-        const cnt = state.students.filter(function (s) { return s.course === c.name; }).length;
-        const pct = totalS ? Math.round((cnt / totalS) * 100) : 0;
-        return '<div>' +
-          '<div class="flex justify-between text-xs mb-1"><span class="font-semibold text-slate-700">' + escapeHtml(c.name) + '</span><span class="text-slate-500">' + cnt + ' (' + pct + '%)</span></div>' +
-          '<div class="w-full h-2 bg-slate-100 rounded-full"><div class="h-full ' + colors[i % colors.length] + ' rounded-full" style="width:' + pct + '%"></div></div>' +
-          '</div>';
-      }).join('');
-    }
-
-    // ==================== 2. ADMISSION & STUDENTS ====================
-    function handlePhotoUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        document.getElementById('stu-photo-data').value = ev.target.result;
-        document.getElementById('stu-photo-preview').innerHTML = '<img src="' + ev.target.result + '" class="w-full h-full object-cover" alt="Photo" />';
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function openAdmissionModal(isEdit, prefill) {
-      document.getElementById('admission-form').reset();
-      document.getElementById('edit-student-id').value = '';
-      document.getElementById('stu-photo-data').value = '';
-      document.getElementById('stu-photo-preview').innerHTML = '<i data-lucide="camera" class="w-6 h-6"></i>';
-      document.getElementById('admission-modal-title').textContent = isEdit ? 'Edit Student' : 'New Student Admission';
-      document.getElementById('stu-date').value = new Date().toISOString().split('T')[0];
-      populateDropdowns();
-      if (prefill) {
-        document.getElementById('stu-name').value = prefill.name || '';
-        document.getElementById('stu-mobile').value = prefill.mobile || '';
-        document.getElementById('stu-whatsapp').value = prefill.mobile || '';
-        if (prefill.course) document.getElementById('stu-course').value = prefill.course;
-      }
-      if (!isEdit) autoFillCourseFee();
-      openModal('modal-admission');
-    }
-
-    function autoFillCourseFee() {
-      const cName = document.getElementById('stu-course').value;
-      const c = state.courses.find(function (x) { return x.name === cName; });
-      if (c) document.getElementById('stu-fee').value = c.fee;
-    }
-
-    function handleSaveStudent(e) {
+    window.saveStudent = (e) => {
       e.preventDefault();
-      const editId = document.getElementById('edit-student-id').value;
-      const data = {
-        name: document.getElementById('stu-name').value.trim(),
-        fatherName: document.getElementById('stu-father').value.trim(),
-        mobile: document.getElementById('stu-mobile').value.trim(),
-        whatsapp: document.getElementById('stu-whatsapp').value.trim(),
-        aadhar: document.getElementById('stu-aadhar').value.trim(),
-        admissionDate: document.getElementById('stu-date').value,
-        course: document.getElementById('stu-course').value,
-        batch: document.getElementById('stu-batch').value,
-        totalFee: Number(document.getElementById('stu-fee').value || 0),
-        paidAmount: Number(document.getElementById('stu-paid').value || 0),
-        address: document.getElementById('stu-address').value.trim(),
-        photo: document.getElementById('stu-photo-data').value
+      const id = "GCC-" + Date.now().toString().slice(-5);
+      const stu = {
+        id,
+        name: document.getElementById("stu-name").value.trim(),
+        father: document.getElementById("stu-father").value.trim(),
+        mobile: document.getElementById("stu-mobile").value.trim(),
+        aadhar: document.getElementById("stu-aadhar").value.trim() || "XXXX XXXX 1234",
+        course: document.getElementById("stu-course").value,
+        batch: document.getElementById("stu-batch").value,
+        fee: Number(document.getElementById("stu-fee").value || 0),
+        paid: Number(document.getElementById("stu-paid").value || 0)
       };
-
-      if (editId) {
-        const idx = state.students.findIndex(function (s) { return s.id === editId; });
-        if (idx > -1) state.students[idx] = Object.assign({}, state.students[idx], data);
-        showToast('Student updated successfully!');
-      } else {
-        const id = 'GCC-2026-' + String(state.students.length + 1).padStart(3, '0');
-        state.students.unshift(Object.assign({ id: id }, data));
-        if (data.paidAmount > 0) {
-          state.payments.unshift({
-            receiptNo: 'RCP-' + (1001 + state.payments.length),
-            studentId: id,
-            studentName: data.name,
-            course: data.course,
-            amount: data.paidAmount,
-            penalty: 0,
-            mode: 'Cash',
-            date: data.admissionDate,
-            remarks: 'Admission Fee'
-          });
-        }
-        showToast('Admission saved! ID: ' + id);
+      state.students.unshift(stu);
+      if (stu.paid > 0) {
+        state.payments.unshift({ receipt: "RCP-" + Date.now().toString().slice(-5), studentId: stu.id, studentName: stu.name, course: stu.course, amount: stu.paid, penalty: 0, mode: "Cash", date: new Date().toISOString().slice(0, 10), remarks: "Admission Fee" });
       }
-      saveState();
-      closeModal('modal-admission');
-      renderAll();
-    }
+      persistCloud(); closeModal("modal-admission"); e.target.reset(); toast("Student saved!");
+    };
 
-    function renderStudentsTable() {
-      const q = (document.getElementById('student-search').value || '').toLowerCase();
-      const cf = document.getElementById('student-course-filter').value || 'ALL';
-      const ff = document.getElementById('student-fee-filter').value || 'ALL';
-      const list = state.students.filter(function (s) {
-        const mq = !q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q) || s.mobile.includes(q) || s.aadhar.toLowerCase().includes(q);
-        return mq && (cf === 'ALL' || s.course === cf) && (ff === 'ALL' || getFeeStatus(s) === ff);
-      });
-      document.getElementById('students-table-body').innerHTML = list.map(function (s) {
-        const avatar = s.photo
-          ? '<img src="' + s.photo + '" class="w-full h-full object-cover" alt="Student" />'
-          : escapeHtml(s.name.charAt(0));
-        return '<tr class="hover:bg-slate-50">' +
-          '<td class="px-4 py-3"><div class="flex items-center gap-2.5">' +
-          '<div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">' + avatar + '</div>' +
-          '<div><div class="font-semibold text-slate-900">' + escapeHtml(s.name) + '</div><div class="text-[11px] font-mono text-indigo-600">' + escapeHtml(s.id) + '</div></div>' +
-          '</div></td>' +
-          '<td class="px-4 py-3 text-slate-600">' + escapeHtml(s.fatherName) + '</td>' +
-          '<td class="px-4 py-3"><div class="text-xs font-bold text-indigo-700">' + escapeHtml(s.course) + '</div><div class="text-[11px] text-slate-500">' + escapeHtml(s.batch) + '</div></td>' +
-          '<td class="px-4 py-3 text-xs text-slate-700">' + escapeHtml(s.mobile) + '</td>' +
-          '<td class="px-4 py-3 font-mono text-xs text-slate-500">' + escapeHtml(s.aadhar) + '</td>' +
-          '<td class="px-4 py-3">' + statusBadge(getFeeStatus(s)) + '</td>' +
-          '<td class="px-4 py-3 text-right"><div class="inline-flex gap-1">' +
-          '<button type="button" onclick="openStudentIdCard(\'' + s.id + '\')" class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50" title="ID Card"><i data-lucide="id-card" class="w-4 h-4"></i></button>' +
-          '<button type="button" onclick="editStudent(\'' + s.id + '\')" class="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>' +
-          '<button type="button" onclick="deleteStudent(\'' + s.id + '\')" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>' +
-          '</div></td></tr>';
-      }).join('');
-      refreshIcons();
-    }
-
-    function openStudentIdCard(id) {
-      switchTab('idcard');
-      document.getElementById('idcard-student-select').value = id;
-      renderIdCardPreview();
-    }
-
-    function editStudent(id) {
-      const s = state.students.find(function (x) { return x.id === id; });
-      if (!s) return;
-      openAdmissionModal(true);
-      document.getElementById('edit-student-id').value = s.id;
-      document.getElementById('stu-name').value = s.name;
-      document.getElementById('stu-father').value = s.fatherName;
-      document.getElementById('stu-mobile').value = s.mobile;
-      document.getElementById('stu-whatsapp').value = s.whatsapp || '';
-      document.getElementById('stu-aadhar').value = s.aadhar;
-      document.getElementById('stu-date').value = s.admissionDate;
-      document.getElementById('stu-course').value = s.course;
-      document.getElementById('stu-batch').value = s.batch;
-      document.getElementById('stu-fee').value = s.totalFee;
-      document.getElementById('stu-paid').value = s.paidAmount;
-      document.getElementById('stu-address').value = s.address || '';
-      document.getElementById('stu-photo-data').value = s.photo || '';
-      if (s.photo) {
-        document.getElementById('stu-photo-preview').innerHTML = '<img src="' + s.photo + '" class="w-full h-full object-cover" alt="Photo" />';
-      }
-    }
-
-    function deleteStudent(id) {
-      state.students = state.students.filter(function (s) { return s.id !== id; });
-      saveState();
-      renderAll();
-      showToast('Student deleted.', 'info');
-    }
-
-    // ==================== 3. ID CARD GENERATOR ====================
-    function renderIdCardPreview() {
-      const sel = document.getElementById('idcard-student-select');
-      const sid = (sel && sel.value) || (state.students[0] && state.students[0].id);
-      const s = state.students.find(function (x) { return x.id === sid; });
-      const box = document.getElementById('idcard-preview-box');
-      if (!s) {
-        box.innerHTML = '<p class="text-slate-400 text-sm">No students available.</p>';
-        return;
-      }
-      const photoHtml = s.photo
-        ? '<img src="' + s.photo + '" class="w-full h-full object-cover" alt="Photo" />'
-        : escapeHtml(s.name.charAt(0));
-
-      box.innerHTML =
-        '<div class="w-80 bg-white rounded-2xl overflow-hidden shadow-xl border-2 border-indigo-900">' +
-        '<div class="bg-gradient-to-r from-[#0f172a] to-indigo-900 text-white p-4 flex items-center gap-3">' +
-        renderLogoBadgeHtml('w-11 h-11') +
-        '<div class="text-left leading-tight min-w-0">' +
-        '<div class="font-display font-extrabold text-sm tracking-wide uppercase truncate">' + escapeHtml(state.settings.name) + '</div>' +
-        '<div class="text-[10px] text-indigo-200 mt-0.5 truncate">' + escapeHtml(state.settings.address) + '</div>' +
-        '</div></div>' +
-        '<div class="p-5 text-center space-y-3">' +
-        '<div class="w-20 h-20 rounded-2xl bg-indigo-50 border-2 border-indigo-600 mx-auto overflow-hidden flex items-center justify-center text-indigo-700 font-display font-bold text-2xl">' + photoHtml + '</div>' +
-        '<div><div class="font-display font-bold text-slate-900 text-lg">' + escapeHtml(s.name) + '</div><div class="text-xs font-mono font-bold text-indigo-700">' + escapeHtml(s.id) + '</div></div>' +
-        '<div class="text-left text-xs space-y-1.5 bg-slate-50 rounded-xl p-3 border border-slate-200">' +
-        '<div class="flex justify-between"><span class="text-slate-500">Father:</span><span class="font-semibold text-slate-800">' + escapeHtml(s.fatherName) + '</span></div>' +
-        '<div class="flex justify-between"><span class="text-slate-500">Course:</span><span class="font-bold text-indigo-700">' + escapeHtml(s.course) + '</span></div>' +
-        '<div class="flex justify-between"><span class="text-slate-500">Batch:</span><span class="font-semibold text-slate-800">' + escapeHtml(s.batch) + '</span></div>' +
-        '<div class="flex justify-between"><span class="text-slate-500">Mobile:</span><span class="font-semibold text-slate-800">' + escapeHtml(s.mobile) + '</span></div>' +
-        '</div></div>' +
-        '<div class="bg-indigo-900 text-white text-[10px] py-2 px-4 flex justify-between font-medium"><span>Session 2026-27</span><span>Authorized ID Card</span></div>' +
-        '</div>';
-    }
-
-    function printIdCard() {
-      const html = document.getElementById('idcard-preview-box').innerHTML;
-      document.getElementById('print-modal-title').textContent = 'Print Student ID Card';
-      document.getElementById('print-area').innerHTML = '<div class="flex justify-center py-8">' + html + '</div>';
-      openModal('modal-print');
-    }
-
-    // ==================== 4. FEE MANAGEMENT & RECEIPTS ====================
-    function renderFeeLedger() {
-      const tot = state.students.reduce(function (a, s) { return a + Number(s.totalFee || 0); }, 0);
-      const col = state.students.reduce(function (a, s) { return a + Number(s.paidAmount || 0); }, 0);
-      document.getElementById('fee-summary-total').textContent = formatINR(tot);
-      document.getElementById('fee-summary-collected').textContent = formatINR(col);
-      document.getElementById('fee-summary-pending').textContent = formatINR(Math.max(0, tot - col));
-
-      const q = (document.getElementById('fee-search').value || '').toLowerCase();
-      const sf = document.getElementById('fee-status-filter').value || 'ALL';
-      document.getElementById('fee-ledger-body').innerHTML = state.students.filter(function (s) {
-        return (!q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)) && (sf === 'ALL' || getFeeStatus(s) === sf);
-      }).map(function (s) {
-        const due = Math.max(0, s.totalFee - s.paidAmount);
-        return '<tr class="hover:bg-slate-50">' +
-          '<td class="px-5 py-3"><div class="font-semibold text-slate-900">' + escapeHtml(s.name) + '</div><div class="text-[11px] font-mono text-slate-400">' + escapeHtml(s.id) + '</div></td>' +
-          '<td class="px-4 py-3 text-xs font-semibold text-indigo-700">' + escapeHtml(s.course) + '</td>' +
-          '<td class="px-4 py-3 text-right font-medium">' + formatINR(s.totalFee) + '</td>' +
-          '<td class="px-4 py-3 text-right font-semibold text-emerald-700">' + formatINR(s.paidAmount) + '</td>' +
-          '<td class="px-4 py-3 text-right font-semibold text-amber-600">' + formatINR(due) + '</td>' +
-          '<td class="px-4 py-3">' + statusBadge(getFeeStatus(s)) + '</td>' +
-          '<td class="px-4 py-3 text-right"><button type="button" onclick="openCollectFeeModal(\'' + s.id + '\')" class="px-3 py-1 text-xs font-semibold rounded-lg ' + (due > 0 ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-100 text-slate-500') + '">' + (due > 0 ? 'Collect' : 'Paid') + '</button></td>' +
-          '</tr>';
-      }).join('');
-
-      document.getElementById('payment-history-body').innerHTML = state.payments.map(function (p) {
-        const penalty = Number(p.penalty || 0);
-        const totalPaid = Number(p.amount || 0) + penalty;
-        return '<tr class="hover:bg-slate-50">' +
-          '<td class="px-5 py-3 font-mono text-xs font-semibold text-indigo-600">' + escapeHtml(p.receiptNo) + '</td>' +
-          '<td class="px-4 py-3 font-medium">' + escapeHtml(p.studentName) + '</td>' +
-          '<td class="px-4 py-3 text-xs text-slate-500">' + escapeHtml(p.date) + '</td>' +
-          '<td class="px-4 py-3 text-xs">' + escapeHtml(p.mode) + '</td>' +
-          '<td class="px-4 py-3 text-right font-semibold text-slate-800">' + formatINR(p.amount) + '</td>' +
-          '<td class="px-4 py-3 text-right font-semibold ' + (penalty > 0 ? 'text-rose-600' : 'text-slate-400') + '">' + formatINR(penalty) + '</td>' +
-          '<td class="px-4 py-3 text-right font-bold text-emerald-700">' + formatINR(totalPaid) + '</td>' +
-          '<td class="px-4 py-3 text-xs text-slate-500">' + escapeHtml(p.remarks || '—') + '</td>' +
-          '<td class="px-4 py-3 text-right"><div class="inline-flex items-center gap-2">' +
-          '<button type="button" onclick="printReceipt(\'' + p.receiptNo + '\')" class="text-xs font-semibold text-indigo-600 hover:underline">Print</button>' +
-          '<button type="button" onclick="deletePayment(\'' + p.receiptNo + '\')" class="p-1 text-slate-400 hover:text-rose-600" title="Delete Receipt"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>' +
-          '</div></td></tr>';
-      }).join('');
-      refreshIcons();
-    }
-
-    function openCollectFeeModal(sid) {
-      populateDropdowns();
-      if (sid) document.getElementById('pay-student-id').value = sid;
-      document.getElementById('pay-penalty').value = 0;
-      document.getElementById('pay-remarks').value = '';
-      document.getElementById('pay-date').value = new Date().toISOString().split('T')[0];
-      updateDueHint();
-      openModal('modal-collect-fee');
-    }
-
-    function updatePayTotalHint() {
-      const amt = Number(document.getElementById('pay-amount').value || 0);
-      const pen = Number(document.getElementById('pay-penalty').value || 0);
-      document.getElementById('pay-total-preview').textContent = formatINR(amt + pen);
-    }
-
-    function updateDueHint() {
-      const sid = document.getElementById('pay-student-id').value;
-      const s = state.students.find(function (x) { return x.id === sid; });
-      if (!s) return;
-      const due = Math.max(0, s.totalFee - s.paidAmount);
-      document.getElementById('pay-due-hint').textContent = 'Pending Due: ' + formatINR(due);
-      document.getElementById('pay-amount').value = due > 0 ? due : 0;
-      updatePayTotalHint();
-    }
-
-    function handleCollectFee(e) {
+    window.openCollectFeeModal = () => openModal("modal-fee");
+    window.collectFee = (e) => {
       e.preventDefault();
-      const sid = document.getElementById('pay-student-id').value;
-      const s = state.students.find(function (x) { return x.id === sid; });
-      const amt = Number(document.getElementById('pay-amount').value || 0);
-      const penalty = Number(document.getElementById('pay-penalty').value || 0);
-      if (!s || (amt + penalty) <= 0) {
-        showToast('Enter a valid amount or penalty.', 'error');
-        return;
-      }
-      s.paidAmount += amt;
-      const rNo = 'RCP-' + (1001 + state.payments.length);
-      state.payments.unshift({
-        receiptNo: rNo,
-        studentId: s.id,
-        studentName: s.name,
-        course: s.course,
-        amount: amt,
-        penalty: penalty,
-        mode: document.getElementById('pay-mode').value,
-        date: document.getElementById('pay-date').value,
-        remarks: document.getElementById('pay-remarks').value.trim()
-      });
-      saveState();
-      closeModal('modal-collect-fee');
-      renderAll();
-      showToast('Collected ' + formatINR(amt + penalty));
-      printReceipt(rNo);
-    }
+      const s = state.students.find((x) => x.id === document.getElementById("fee-student").value);
+      if (!s) return;
+      const amt = Number(document.getElementById("fee-amount").value || 0);
+      const pen = Number(document.getElementById("fee-penalty").value || 0);
+      s.paid = Number(s.paid || 0) + amt;
+      const rec = { receipt: "RCP-" + Date.now().toString().slice(-5), studentId: s.id, studentName: s.name, course: s.course, amount: amt, penalty: pen, mode: document.getElementById("fee-mode").value, date: new Date().toISOString().slice(0, 10), remarks: document.getElementById("fee-remarks").value.trim() };
+      state.payments.unshift(rec);
+      persistCloud(); closeModal("modal-fee"); e.target.reset(); toast("Receipt saved!");
+      window.printReceipt(rec.receipt);
+    };
 
-    function deletePayment(rNo) {
-      const idx = state.payments.findIndex(function (p) { return p.receiptNo === rNo; });
-      if (idx === -1) return;
-      const p = state.payments[idx];
-      const s = state.students.find(function (x) { return x.id === p.studentId; });
-      if (s) s.paidAmount = Math.max(0, Number(s.paidAmount || 0) - Number(p.amount || 0));
-      state.payments.splice(idx, 1);
-      saveState();
-      renderAll();
-      showToast('Receipt deleted & student balance adjusted.', 'info');
-    }
-
-    function printReceipt(rNo) {
-      const p = state.payments.find(function (x) { return x.receiptNo === rNo; });
+    window.printReceipt = (recNo) => {
+      const p = state.payments.find((x) => x.receipt === recNo);
       if (!p) return;
-      const penalty = Number(p.penalty || 0);
-      const totalPaid = Number(p.amount || 0) + penalty;
-      document.getElementById('print-modal-title').textContent = 'Fee Receipt — ' + p.receiptNo;
-      document.getElementById('print-area').innerHTML =
-        '<div class="border-2 border-slate-800 rounded-xl p-6 space-y-5">' +
-        '<div class="flex justify-between items-start gap-4 border-b-2 border-slate-200 pb-4">' +
-        '<div class="flex items-start gap-3">' + renderLogoBadgeHtml('w-14 h-14') +
-        '<div><h2 class="font-display text-2xl font-extrabold text-indigo-900 uppercase">' + escapeHtml(state.settings.name) + '</h2>' +
-        '<p class="text-xs text-slate-600">' + escapeHtml(state.settings.address) + '</p>' +
-        '<p class="text-xs text-slate-500">Phone: ' + escapeHtml(state.settings.phone) + '</p></div></div>' +
-        '<div class="text-right shrink-0"><div class="text-xs font-bold bg-indigo-900 text-white px-3 py-1 rounded">FEE RECEIPT</div>' +
-        '<div class="font-mono font-bold mt-1">' + escapeHtml(p.receiptNo) + '</div>' +
-        '<div class="text-xs text-slate-500">' + escapeHtml(p.date) + '</div></div></div>' +
-        '<div class="grid grid-cols-2 gap-3 text-sm">' +
-        '<div><span class="text-xs text-slate-500 block">Received From</span><strong>' + escapeHtml(p.studentName) + ' (' + escapeHtml(p.studentId) + ')</strong></div>' +
-        '<div><span class="text-xs text-slate-500 block">Course / Mode</span><strong>' + escapeHtml(p.course) + ' • ' + escapeHtml(p.mode) + '</strong></div>' +
-        '</div>' +
-        '<div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2">' +
-        '<div class="flex justify-between text-sm"><span class="text-slate-600">Fee Amount</span><strong>' + formatINR(p.amount) + '</strong></div>' +
-        '<div class="flex justify-between text-sm"><span class="text-slate-600">Penalty / Late Fee</span><strong class="' + (penalty > 0 ? 'text-rose-600' : 'text-slate-700') + '">' + formatINR(penalty) + '</strong></div>' +
-        '<div class="flex justify-between items-center border-t border-slate-200 pt-2">' +
-        '<div><div class="text-xs text-slate-500">Remarks: ' + escapeHtml(p.remarks || 'Tuition Fee') + '</div><div class="font-semibold text-slate-800">Total Paid</div></div>' +
-        '<div class="font-display text-2xl font-extrabold text-emerald-700">' + formatINR(totalPaid) + '</div>' +
-        '</div></div>' +
-        '<div class="pt-8 flex justify-between text-xs text-slate-500"><span>Computer-generated receipt</span><div class="border-t border-slate-400 pt-1 w-40 text-center font-semibold text-slate-800">Authorized Signature</div></div>' +
-        '</div>';
-      openModal('modal-print');
-    }
+      openPrint(`
+        <div class="border-2 border-slate-900 rounded-xl p-6 space-y-4">
+          <div class="flex items-center justify-between border-b pb-4">
+            <div class="flex items-center gap-3"><img src="${getLogo()}" class="w-14 h-14 object-contain" /><div><h2 class="font-display text-xl font-extrabold text-indigo-900">${state.settings.name}</h2><p class="text-xs text-slate-600">${state.settings.address}</p></div></div>
+            <div class="text-right text-xs font-mono"><div>${p.receipt}</div><div>${p.date}</div></div>
+          </div>
+          <div class="text-sm">Student: <strong>${p.studentName}</strong> (${p.studentId}) • Course: <strong>${p.course}</strong> • Mode: <strong>${p.mode}</strong></div>
+          <div class="bg-slate-50 rounded-xl p-4 space-y-1 text-sm">
+            <div class="flex justify-between"><span>Tuition Fee</span><strong>${inr(p.amount)}</strong></div>
+            <div class="flex justify-between text-amber-700"><span>Penalty</span><strong>${inr(p.penalty || 0)}</strong></div>
+            <div class="flex justify-between border-t pt-2 font-bold text-emerald-700"><span>Total Received</span><span>${inr(Number(p.amount) + Number(p.penalty || 0))}</span></div>
+          </div>
+        </div>`);
+    };
 
-    // ==================== 5. ATTENDANCE ====================
-    function renderAttendanceList() {
-      const dEl = document.getElementById('att-date');
-      if (!dEl.value) dEl.value = new Date().toISOString().split('T')[0];
-      const d = dEl.value;
-      const cf = document.getElementById('att-course-filter').value;
-      const dayMap = state.attendance[d] || {};
-      const list = state.students.filter(function (s) { return cf === 'ALL' || s.course === cf; });
-      let p = 0, a = 0, l = 0;
+    window.renderIdCard = () => {
+      const s = state.students.find((x) => x.id === document.getElementById("idcard-select").value);
+      const box = document.getElementById("idcard-box");
+      if (!s) { box.innerHTML = ""; return; }
+      box.innerHTML = `<div class="w-80 bg-white border-2 border-indigo-900 rounded-2xl overflow-hidden shadow-lg"><div class="bg-indigo-950 text-white p-3 flex items-center gap-2"><img src="${getLogo()}" class="w-8 h-8 bg-white rounded object-contain p-0.5" /><span class="text-xs font-bold uppercase">${state.settings.name}</span></div><div class="p-4 text-xs space-y-1.5"><div class="font-display font-bold text-base">${s.name}</div><div>ID: <strong>${s.id}</strong></div><div>Course: <strong>${s.course}</strong></div><div>Batch: <strong>${s.batch}</strong></div><div>Mobile: <strong>${s.mobile}</strong></div></div></div>`;
+    };
+    window.printIdCard = () => openPrint(`<div class="flex justify-center py-8">${document.getElementById("idcard-box").innerHTML}</div>`);
 
-      document.getElementById('attendance-table-body').innerHTML = list.map(function (s) {
-        const st = dayMap[s.id] || 'Present';
-        if (st === 'Present') p++; else if (st === 'Absent') a++; else l++;
-        const allDays = Object.values(state.attendance).map(function (m) { return m[s.id]; }).filter(Boolean);
-        const mPct = allDays.length ? Math.round((allDays.filter(function (x) { return x !== 'Absent'; }).length / allDays.length) * 100) : 100;
-        const bc = function (v, cls) { return st === v ? cls : 'bg-slate-100 text-slate-500'; };
-        return '<tr>' +
-          '<td class="px-5 py-3 font-mono text-xs text-indigo-600 font-semibold">' + escapeHtml(s.id) + '</td>' +
-          '<td class="px-4 py-3 font-semibold text-slate-900">' + escapeHtml(s.name) + '</td>' +
-          '<td class="px-4 py-3 text-xs font-medium text-indigo-700">' + escapeHtml(s.course) + '</td>' +
-          '<td class="px-4 py-3 text-xs text-slate-500">' + escapeHtml(s.batch) + '</td>' +
-          '<td class="px-4 py-3 text-center"><div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">' +
-          '<button type="button" onclick="setAtt(\'' + s.id + '\',\'Present\')" class="px-3 py-1 text-xs font-semibold rounded-lg ' + bc('Present', 'bg-emerald-600 text-white') + '">P</button>' +
-          '<button type="button" onclick="setAtt(\'' + s.id + '\',\'Absent\')" class="px-3 py-1 text-xs font-semibold rounded-lg ' + bc('Absent', 'bg-rose-600 text-white') + '">A</button>' +
-          '<button type="button" onclick="setAtt(\'' + s.id + '\',\'Late\')" class="px-3 py-1 text-xs font-semibold rounded-lg ' + bc('Late', 'bg-amber-500 text-white') + '">L</button>' +
-          '</div></td>' +
-          '<td class="px-4 py-3 text-right text-xs font-bold text-slate-700">' + mPct + '%</td>' +
-          '</tr>';
-      }).join('');
-      document.getElementById('att-count-present').textContent = p;
-      document.getElementById('att-count-absent').textContent = a;
-      document.getElementById('att-count-late').textContent = l;
-      document.getElementById('att-pct-summary').textContent = (list.length ? Math.round(((p + l) / list.length) * 100) : 0) + '%';
-    }
-
-    function setAtt(sid, st) {
-      const d = document.getElementById('att-date').value;
-      if (!state.attendance[d]) state.attendance[d] = {};
-      state.attendance[d][sid] = st;
-      renderAttendanceList();
-    }
-
-    function markAllAttendance(st) {
-      const d = document.getElementById('att-date').value;
-      if (!state.attendance[d]) state.attendance[d] = {};
-      state.students.forEach(function (s) { state.attendance[d][s.id] = st; });
-      renderAttendanceList();
-    }
-
-    function saveAttendance() {
-      saveState();
-      renderDashboard();
-      showToast('Attendance saved!');
-    }
-
-    // ==================== 6. COURSES & BATCHES ====================
-    function renderCourses() {
-      document.getElementById('courses-grid').innerHTML = state.courses.map(function (c) {
-        const enrolled = state.students.filter(function (s) { return s.course === c.name; }).length;
-        const tags = (c.syllabus || []).map(function (t) {
-          return '<span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">' + escapeHtml(t) + '</span>';
-        }).join('');
-        const batchHtml = (c.batches || []).map(function (b) {
-          return '<div class="text-xs text-slate-600 flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>' + escapeHtml(b) + '</div>';
-        }).join('');
-        return '<div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">' +
-          '<div><div class="flex justify-between items-start">' +
-          '<div><span class="text-[10px] font-bold uppercase text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">' + escapeHtml(c.duration) + '</span>' +
-          '<h3 class="font-display font-bold text-slate-900 text-lg mt-1.5">' + escapeHtml(c.name) + '</h3>' +
-          '<p class="text-xs text-slate-500">Teacher: <strong>' + escapeHtml(c.teacher || 'TBA') + '</strong></p></div>' +
-          '<div class="font-display font-extrabold text-xl text-emerald-700">' + formatINR(c.fee) + '</div></div>' +
-          '<div class="flex flex-wrap gap-1 mt-3">' + tags + '</div>' +
-          '<div class="mt-3 space-y-1">' + batchHtml + '</div></div>' +
-          '<div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-xs">' +
-          '<span class="text-slate-500">' + enrolled + ' Enrolled</span>' +
-          '<button type="button" onclick="deleteCourse(\'' + c.id + '\')" class="inline-flex items-center gap-1 text-rose-500 hover:underline font-medium"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>Delete</button>' +
-          '</div></div>';
-      }).join('');
-      refreshIcons();
-    }
-
-    function openCourseModal() { openModal('modal-course'); }
-
-    function handleSaveCourse(e) {
-      e.preventDefault();
-      state.courses.push({
-        id: 'CRS-' + Date.now(),
-        name: document.getElementById('course-name').value.trim(),
-        duration: document.getElementById('course-duration').value.trim(),
-        fee: Number(document.getElementById('course-fee').value || 0),
-        teacher: document.getElementById('course-teacher').value.trim(),
-        batches: document.getElementById('course-batches').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean),
-        syllabus: document.getElementById('course-syllabus').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean)
-      });
-      saveState();
-      closeModal('modal-course');
-      renderAll();
-      showToast('Course added!');
-    }
-
-    function deleteCourse(id) {
-      state.courses = state.courses.filter(function (c) { return c.id !== id; });
-      saveState();
-      renderAll();
-      showToast('Course deleted.', 'info');
-    }
-
-    // ==================== 7. EXAMS & RESULTS ====================
-    function renderTests() {
-      document.getElementById('tests-table-body').innerHTML = state.tests.map(function (t) {
-        const pct = Math.round((t.score / t.max) * 100);
-        const grade = pct >= 90 ? 'A+' : pct >= 80 ? 'A' : pct >= 70 ? 'B+' : pct >= 60 ? 'B' : 'C';
-        return '<tr>' +
-          '<td class="px-5 py-3 font-semibold">' + escapeHtml(t.studentName) + '</td>' +
-          '<td class="px-4 py-3 text-xs font-medium text-indigo-700">' + escapeHtml(t.course) + '</td>' +
-          '<td class="px-4 py-3">' + escapeHtml(t.title) + '</td>' +
-          '<td class="px-4 py-3 text-xs text-slate-500">' + escapeHtml(t.date) + '</td>' +
-          '<td class="px-4 py-3 text-center font-bold">' + t.score + '/' + t.max + ' (' + pct + '%)</td>' +
-          '<td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">' + grade + '</span></td>' +
-          '<td class="px-4 py-3 text-right"><div class="inline-flex items-center gap-2">' +
-          '<button type="button" onclick="printMarksheet(\'' + t.id + '\')" class="text-xs font-semibold text-indigo-600 hover:underline">Print Marksheet</button>' +
-          '<button type="button" onclick="deleteTest(\'' + t.id + '\')" class="p-1 text-slate-400 hover:text-rose-600" title="Delete Result"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>' +
-          '</div></td></tr>';
-      }).join('');
-      refreshIcons();
-    }
-
-    function openAddTestModal() {
-      populateDropdowns();
-      document.getElementById('test-date').value = new Date().toISOString().split('T')[0];
-      openModal('modal-add-test');
-    }
-
-    function handleAddTest(e) {
-      e.preventDefault();
-      const sid = document.getElementById('test-student-id').value;
-      const s = state.students.find(function (x) { return x.id === sid; });
+    window.printCertificate = () => {
+      const s = state.students.find((x) => x.id === document.getElementById("cert-student").value);
       if (!s) return;
-      state.tests.unshift({
-        id: 'TST-' + Date.now(),
-        studentId: s.id,
-        studentName: s.name,
-        course: s.course,
-        title: document.getElementById('test-title').value.trim(),
-        score: Number(document.getElementById('test-score').value),
-        max: Number(document.getElementById('test-max').value),
-        date: document.getElementById('test-date').value
-      });
-      saveState();
-      closeModal('modal-add-test');
-      renderTests();
-      showToast('Exam result saved!');
-    }
+      openPrint(`<div class="border-8 border-double border-indigo-900 p-10 text-center space-y-4"><img src="${getLogo()}" class="w-16 h-16 mx-auto object-contain" /><h2 class="font-display text-3xl font-extrabold">Certificate of Completion</h2><p class="text-sm">Awarded to</p><div class="font-display text-3xl font-bold text-indigo-900">${s.name}</div><p class="text-sm">for completing <strong>${s.course}</strong> with Grade <strong>${document.getElementById("cert-grade").value}</strong>.</p></div>`);
+    };
 
-    function deleteTest(id) {
-      state.tests = state.tests.filter(function (t) { return t.id !== id; });
-      saveState();
-      renderTests();
-      showToast('Exam result deleted.', 'info');
-    }
-
-    function printMarksheet(id) {
-      const t = state.tests.find(function (x) { return x.id === id; });
-      if (!t) return;
-      const pct = Math.round((t.score / t.max) * 100);
-      document.getElementById('print-modal-title').textContent = 'Statement of Marks';
-      document.getElementById('print-area').innerHTML =
-        '<div class="border-2 border-slate-800 rounded-xl p-6 space-y-5">' +
-        '<div class="text-center border-b-2 border-slate-200 pb-4 flex flex-col items-center">' +
-        renderLogoBadgeHtml('w-14 h-14 mb-2') +
-        '<h2 class="font-display text-2xl font-extrabold text-indigo-900 uppercase">' + escapeHtml(state.settings.name) + '</h2>' +
-        '<p class="text-xs text-slate-600">' + escapeHtml(state.settings.address) + '</p>' +
-        '<div class="inline-block mt-2 text-xs font-bold uppercase bg-indigo-900 text-white px-4 py-1 rounded">Statement of Marks</div></div>' +
-        '<div class="grid grid-cols-2 gap-3 text-sm">' +
-        '<div>Student: <strong>' + escapeHtml(t.studentName) + '</strong></div><div>Course: <strong>' + escapeHtml(t.course) + '</strong></div>' +
-        '<div>Exam: <strong>' + escapeHtml(t.title) + '</strong></div><div>Date: <strong>' + escapeHtml(t.date) + '</strong></div></div>' +
-        '<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex justify-around text-center">' +
-        '<div><div class="text-xs text-slate-500">Marks Obtained</div><div class="font-display text-xl font-bold">' + t.score + ' / ' + t.max + '</div></div>' +
-        '<div><div class="text-xs text-slate-500">Percentage</div><div class="font-display text-xl font-bold text-emerald-700">' + pct + '%</div></div>' +
-        '</div></div>';
-      openModal('modal-print');
-    }
-
-    // ==================== 8. CERTIFICATES ====================
-    function fillCertDefaults() {
-      const sid = document.getElementById('cert-student').value;
-      const s = state.students.find(function (x) { return x.id === sid; });
+    window.printExamCallLetter = () => {
+      const s = state.students.find((x) => x.id === document.getElementById("call-student").value);
       if (!s) return;
-      const c = state.courses.find(function (x) { return x.name === s.course; });
-      if (c) document.getElementById('cert-duration').value = c.duration;
-      if (!document.getElementById('cert-date').value) document.getElementById('cert-date').value = new Date().toISOString().split('T')[0];
-    }
+      openPrint(`<div class="border-2 border-slate-900 p-8 space-y-4"><div class="flex items-center gap-3 border-b pb-3"><img src="${getLogo()}" class="w-14 h-14 object-contain" /><div><h2 class="font-display text-xl font-extrabold">${state.settings.name}</h2><p class="text-xs text-slate-600">Exam Call Letter / Admit Card</p></div></div><div class="grid grid-cols-2 gap-2 text-sm"><div>Student: <strong>${s.name}</strong></div><div>ID: <strong>${s.id}</strong></div><div>Course: <strong>${s.course}</strong></div><div>Batch: <strong>${s.batch}</strong></div><div>Exam: <strong>${document.getElementById("call-exam").value}</strong></div><div>Date: <strong>${document.getElementById("call-date").value || "TBA"}</strong></div><div class="col-span-2">Venue: <strong>${document.getElementById("call-room").value}</strong></div></div></div>`);
+    };
 
-    function generateCertificatePreview() {
-      const sid = document.getElementById('cert-student').value;
-      const s = state.students.find(function (x) { return x.id === sid; });
-      if (!s) return;
-      const certNo = document.getElementById('cert-no').value;
-      const dur = document.getElementById('cert-duration').value;
-      const grade = document.getElementById('cert-grade').value;
-      const dt = document.getElementById('cert-date').value || new Date().toISOString().split('T')[0];
-      document.getElementById('print-modal-title').textContent = 'Certificate — ' + s.name;
-      document.getElementById('print-area').innerHTML =
-        '<div class="border-8 border-double border-indigo-900 rounded-xl p-8 text-center bg-gradient-to-b from-amber-50/40 via-white to-indigo-50/40 space-y-5">' +
-        '<div class="flex justify-center">' + renderLogoBadgeHtml('w-16 h-16') + '</div>' +
-        '<div class="text-xs font-bold uppercase tracking-[0.25em] text-indigo-700">' + escapeHtml(state.settings.name) + '</div>' +
-        '<h2 class="font-display text-3xl font-extrabold text-slate-900">Certificate of Excellence</h2>' +
-        '<p class="text-sm text-slate-600">This is proudly awarded to</p>' +
-        '<div class="font-display text-3xl font-bold text-indigo-900 underline decoration-amber-400 decoration-2 underline-offset-8">' + escapeHtml(s.name) + '</div>' +
-        '<p class="text-sm text-slate-600 max-w-md mx-auto">for successfully completing the <strong>' + escapeHtml(s.course) + '</strong> (' + escapeHtml(dur) + ') program with Grade <strong class="text-emerald-700">' + escapeHtml(grade) + '</strong> on ' + escapeHtml(dt) + '.</p>' +
-        '<div class="pt-10 flex justify-between items-end text-xs text-slate-600">' +
-        '<div class="text-left"><div class="font-mono font-semibold text-slate-800">Cert No: ' + escapeHtml(certNo) + '</div><div>' + escapeHtml(state.settings.address) + '</div></div>' +
-        '<div class="border-t border-slate-500 pt-1 w-44 font-bold text-slate-800">Director Signature</div>' +
-        '</div></div>';
-      openModal('modal-print');
-    }
+    window.renderAttendance = () => {
+      const dEl = document.getElementById("att-date");
+      if (!dEl.value) dEl.value = new Date().toISOString().slice(0, 10);
+      const day = state.attendance[dEl.value] || {};
+      document.getElementById("attendance-body").innerHTML = state.students.map((s) => {
+        const st = day[s.id] || "Present";
+        return `<tr><td class="px-4 py-2.5 font-semibold">${s.name}</td><td class="px-4 py-2.5 text-xs">${s.batch}</td><td class="px-4 py-2.5 text-right"><select onchange="setAtt('${s.id}',this.value)" class="border rounded-lg px-2 py-1 text-xs"><option ${st==="Present"?"selected":""}>Present</option><option ${st==="Absent"?"selected":""}>Absent</option><option ${st==="Late"?"selected":""}>Late</option></select></td></tr>`;
+      }).join("");
+    };
+    window.setAtt = (sid, val) => {
+      const d = document.getElementById("att-date").value;
+      state.attendance[d] ||= {};
+      state.attendance[d][sid] = val;
+      persistCloud();
+    };
 
-    // ==================== 9. ACCOUNTS & EXPENSES ====================
-    function renderAccounts() {
-      const feeAndPenaltyIncome = state.payments.reduce(function (a, p) {
-        return a + Number(p.amount || 0) + Number(p.penalty || 0);
-      }, 0);
-      const otherIncome = state.transactions.filter(function (t) { return t.type === 'Income'; }).reduce(function (a, t) {
-        return a + Number(t.amount || 0);
-      }, 0);
-      const totalExp = state.transactions.filter(function (t) { return t.type === 'Expense'; }).reduce(function (a, t) {
-        return a + Number(t.amount || 0);
-      }, 0);
-      const totalInc = feeAndPenaltyIncome + otherIncome;
-
-      document.getElementById('acc-income').textContent = formatINR(totalInc);
-      document.getElementById('acc-expense').textContent = formatINR(totalExp);
-      document.getElementById('acc-profit').textContent = formatINR(totalInc - totalExp);
-
-      document.getElementById('accounts-table-body').innerHTML = state.transactions.map(function (t) {
-        return '<tr>' +
-          '<td class="px-5 py-3 text-xs text-slate-500">' + escapeHtml(t.date) + '</td>' +
-          '<td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ' + (t.type === 'Income' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') + '">' + escapeHtml(t.type) + '</span></td>' +
-          '<td class="px-4 py-3 font-medium">' + escapeHtml(t.category) + '</td>' +
-          '<td class="px-4 py-3 text-slate-600">' + escapeHtml(t.desc) + '</td>' +
-          '<td class="px-4 py-3 text-right font-bold ' + (t.type === 'Income' ? 'text-emerald-700' : 'text-rose-600') + '">' + formatINR(t.amount) + '</td>' +
-          '<td class="px-4 py-3 text-right"><button type="button" onclick="deleteTxn(\'' + t.id + '\')" class="p-1 text-slate-400 hover:text-rose-600" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>' +
-          '</tr>';
-      }).join('');
-      refreshIcons();
-    }
-
-    function handleAddTransaction(e) {
+    window.saveTest = (e) => {
       e.preventDefault();
-      state.transactions.unshift({
-        id: 'TXN-' + Date.now(),
-        type: document.getElementById('txn-type').value,
-        category: document.getElementById('txn-cat').value,
-        amount: Number(document.getElementById('txn-amount').value),
-        date: document.getElementById('txn-date').value,
-        desc: document.getElementById('txn-desc').value.trim()
-      });
-      saveState();
-      closeModal('modal-expense');
-      renderAccounts();
-      showToast('Entry added!');
-    }
+      const s = state.students.find((x) => x.id === document.getElementById("test-student").value);
+      if (!s) return;
+      state.tests.unshift({ id: "TST-" + Date.now(), studentName: s.name, title: document.getElementById("test-title").value.trim(), score: Number(document.getElementById("test-score").value), max: Number(document.getElementById("test-max").value) });
+      persistCloud(); closeModal("modal-test"); e.target.reset();
+    };
+    window.saveTxn = (e) => {
+      e.preventDefault();
+      state.transactions.unshift({ id: "TXN-" + Date.now(), type: document.getElementById("txn-type").value, desc: document.getElementById("txn-desc").value.trim(), amount: Number(document.getElementById("txn-amount").value), date: new Date().toISOString().slice(0, 10) });
+      persistCloud(); closeModal("modal-txn"); e.target.reset();
+    };
+    window.saveEnq = (e) => {
+      e.preventDefault();
+      state.enquiries.unshift({ id: "ENQ-" + Date.now(), name: document.getElementById("enq-name").value.trim(), mobile: document.getElementById("enq-mobile").value.trim(), course: document.getElementById("enq-course").value });
+      persistCloud(); closeModal("modal-enq"); e.target.reset();
+    };
 
-    function deleteTxn(id) {
-      state.transactions = state.transactions.filter(function (t) { return t.id !== id; });
-      saveState();
-      renderAccounts();
-      showToast('Transaction deleted.', 'info');
-    }
+    window.deleteItem = (collection, id) => {
+      const key = collection === "payments" ? "receipt" : "id";
+      state[collection] = state[collection].filter((x) => x[key] !== id);
+      persistCloud(); toast("Deleted!");
+    };
 
-    // ==================== 10. ENQUIRIES / LEADS ====================
-    function renderEnquiries() {
-      const m = {
-        Hot: 'bg-rose-50 text-rose-700',
-        Warm: 'bg-amber-50 text-amber-700',
-        Cold: 'bg-sky-50 text-sky-700',
-        Converted: 'bg-emerald-50 text-emerald-700'
+    window.saveSettings = () => {
+      state.settings = {
+        name: document.getElementById("set-name").value.trim() || "Genius Computer Classes",
+        address: document.getElementById("set-address").value.trim(),
+        phone: document.getElementById("set-phone").value.trim(),
+        logoUrl: document.getElementById("set-logo-url").value.trim() || "./logo.jpeg"
       };
-      document.getElementById('enquiries-table-body').innerHTML = state.enquiries.map(function (e) {
-        const convertBtn = e.status !== 'Converted'
-          ? '<button type="button" onclick="convertEnquiry(\'' + e.id + '\')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-lg">Convert to Admission</button>'
-          : '<span class="text-xs text-slate-400">Admitted</span>';
-        return '<tr>' +
-          '<td class="px-5 py-3 font-semibold text-slate-900">' + escapeHtml(e.name) + '</td>' +
-          '<td class="px-4 py-3 text-xs">' + escapeHtml(e.mobile) + '</td>' +
-          '<td class="px-4 py-3 text-xs font-semibold text-indigo-700">' + escapeHtml(e.course) + '</td>' +
-          '<td class="px-4 py-3 text-xs text-slate-500">' + escapeHtml(e.date || '—') + '</td>' +
-          '<td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ' + (m[e.status] || m.Warm) + '">' + escapeHtml(e.status) + '</span></td>' +
-          '<td class="px-4 py-3 text-right"><div class="inline-flex items-center gap-2">' + convertBtn +
-          '<button type="button" onclick="deleteEnquiry(\'' + e.id + '\')" class="p-1 text-slate-400 hover:text-rose-600" title="Delete Lead"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>' +
-          '</div></td></tr>';
-      }).join('');
-      refreshIcons();
-    }
+      persistCloud(); toast("Settings saved!");
+    };
 
-    function handleAddEnquiry(e) {
-      e.preventDefault();
-      state.enquiries.unshift({
-        id: 'ENQ-' + Date.now(),
-        name: document.getElementById('enq-name').value.trim(),
-        mobile: document.getElementById('enq-mobile').value.trim(),
-        course: document.getElementById('enq-course').value,
-        date: document.getElementById('enq-date').value,
-        status: document.getElementById('enq-status').value
-      });
-      saveState();
-      closeModal('modal-enquiry');
-      renderAll();
-      showToast('Enquiry added!');
-    }
-
-    function convertEnquiry(id) {
-      const e = state.enquiries.find(function (x) { return x.id === id; });
-      if (!e) return;
-      e.status = 'Converted';
-      saveState();
-      openAdmissionModal(false, e);
-    }
-
-    function deleteEnquiry(id) {
-      state.enquiries = state.enquiries.filter(function (e) { return e.id !== id; });
-      saveState();
-      renderAll();
-      showToast('Enquiry deleted.', 'info');
-    }
-
-    // ==================== 11. SETTINGS & SECURITY ====================
-    function loadSettingsForm() {
-      document.getElementById('set-inst-name').value = state.settings.name || '';
-      document.getElementById('set-inst-tagline').value = state.settings.tagline || '';
-      document.getElementById('set-inst-address').value = state.settings.address || '';
-      document.getElementById('set-inst-phone').value = state.settings.phone || '';
-      const admin = getAdmin();
-      if (admin) {
-        document.getElementById('chg-new-id').value = admin.id;
-        document.getElementById('chg-new-pin').value = admin.pin;
-      }
-    }
-
-    function saveInstituteSettings(e) {
-      e.preventDefault();
-      state.settings.name = document.getElementById('set-inst-name').value.trim();
-      state.settings.tagline = document.getElementById('set-inst-tagline').value.trim();
-      state.settings.address = document.getElementById('set-inst-address').value.trim();
-      state.settings.phone = document.getElementById('set-inst-phone').value.trim();
-      saveState();
-      renderAll();
-      showToast('Institute profile updated!');
-    }
-
-    function handleInstituteLogoUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        state.settings.logo = ev.target.result;
-        saveState();
-        applyLogos();
-        renderIdCardPreview();
-        showToast('Institute logo updated!');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function resetInstituteLogo() {
-      state.settings.logo = '';
-      saveState();
-      applyLogos();
-      renderIdCardPreview();
-      showToast('Logo reset to ./logo.jpeg', 'info');
-    }
-
-    function handleChangeAdminCreds(e) {
-      e.preventDefault();
-      const admin = getAdmin();
-      const oldPass = document.getElementById('chg-old-pass').value;
-      if (!admin || oldPass !== admin.pass) {
-        showToast('Current password is incorrect!', 'error');
-        return;
-      }
-      admin.id = document.getElementById('chg-new-id').value.trim();
-      admin.pass = document.getElementById('chg-new-pass').value;
-      admin.pin = document.getElementById('chg-new-pin').value.trim();
-      localStorage.setItem(AUTH_KEY, JSON.stringify(admin));
-      document.getElementById('sidebar-admin-id').textContent = '@' + admin.id;
-      document.getElementById('chg-old-pass').value = '';
-      document.getElementById('chg-new-pass').value = '';
-      showToast('Admin ID & Password updated securely!');
-    }
-
-    function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'genius-computer-erp-backup-' + new Date().toISOString().split('T')[0] + '.json';
+    window.exportBackup = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = "genius-erp-firebase-backup.json";
       a.click();
-      showToast('JSON backup downloaded!');
-    }
-
-    function importBackupJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        try {
-          state = JSON.parse(ev.target.result);
-          saveState();
-          renderAll();
-          showToast('Backup restored successfully!');
-        } catch (err) {
-          showToast('Invalid JSON backup file!', 'error');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function confirmResetData() {
-      state = getDefaultData();
-      saveState();
-      closeModal('modal-reset');
-      renderAll();
-      showToast('Demo data reset!', 'info');
-    }
-
-    // ==================== BOOT APP ====================
-    document.addEventListener('DOMContentLoaded', function () {
-      document.getElementById('live-date').textContent = new Date().toLocaleDateString('en-IN', {
-        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-      });
-      document.getElementById('txn-date').value = new Date().toISOString().split('T')[0];
-      document.getElementById('cert-date').value = new Date().toISOString().split('T')[0];
-      initAuth();
-    });
+    };
   </script>
 </body>
 </html>
