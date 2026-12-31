@@ -1,650 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Genius Computer Class — Cloud ERP</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    body { font-family: 'Inter', sans-serif; background: #f4f6fb; color: #0f172a; }
-    h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
-    .nav-item { border-left: 3px solid transparent; transition: all 0.2s ease; }
-    .nav-item.active {
-      background: linear-gradient(90deg, rgba(99,102,241,0.28) 0%, rgba(99,102,241,0.08) 100%);
-      color: #fff; border-left: 3px solid #818cf8;
-    }
-    @page { size: A4 portrait; margin: 12mm; }
-    @media print {
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
-      #print-area {
-        position: fixed; inset: 0; background: #fff !important;
-        padding: 8mm !important; z-index: 99999; overflow: hidden;
-      }
-      .print-watermark {
-        position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-        pointer-events: none; z-index: 0; opacity: 0.08;
-      }
-      .print-watermark img { width: 340px; height: 340px; object-fit: contain; transform: rotate(-24deg); }
-      .print-content { position: relative; z-index: 1; }
-      .no-print { display: none !important; }
-    }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genius Computer Class — Cloud ERP</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{font-family:Inter,sans-serif;background:#f3f5f9;color:#172033}h1,h2,h3,.display{font-family:"Plus Jakarta Sans",sans-serif}
+.nav-item{border-left:3px solid transparent;color:#aebbd0}.nav-item:hover{background:#1e293b;color:white}.nav-item.active{background:linear-gradient(90deg,#334b79,#1b2b49);border-left-color:#8b9df8;color:white}
+.field{width:100%;border:1px solid #dbe2ec;border-radius:10px;padding:9px 11px;font-size:13px;background:#fff;outline:none}.field:focus{border-color:#647de0;box-shadow:0 0 0 3px #647de022}
+.btn{border-radius:10px;padding:9px 13px;font-size:12px;font-weight:700}.primary{background:#4f46e5;color:white}.primary:hover{background:#4338ca}.muted{background:#eef2f7;color:#334155}.danger{background:#fff1f2;color:#be123c}.success{background:#059669;color:white}
+.panel{background:white;border:1px solid #e4e9f1;border-radius:16px}.table-wrap{overflow:auto}.data-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}.data-table th{background:#f8fafc;color:#64748b;text-transform:uppercase;letter-spacing:.04em;font-size:10px;text-align:left;padding:12px;border-bottom:1px solid #e5eaf1}.data-table td{padding:12px;border-bottom:1px solid #eef1f5}.data-table tr:hover td{background:#fbfcff}
+.modal{position:fixed;inset:0;background:#0f172a99;z-index:80;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}.modal.show{display:flex}.modal-card{background:white;border-radius:18px;width:min(650px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 25px 70px #0003}
+.kpi{background:white;border:1px solid #e4e9f1;border-radius:16px;padding:18px}.kpi small{font-size:11px;color:#64748b;font-weight:700}.kpi strong{display:block;font:800 25px "Plus Jakarta Sans";margin-top:7px}
+@page{size:A4 portrait;margin:10mm}@media print{body *{visibility:hidden!important}#print-area,#print-area *{visibility:visible!important}#print-area{position:absolute;inset:0;padding:5mm!important;width:100%;background:#fff!important}.no-print{display:none!important}.watermark{position:fixed;inset:0;display:grid;place-items:center;opacity:.07;z-index:0}.watermark img{width:125mm;height:125mm;object-fit:contain}.print-content{position:relative;z-index:1}}
+@media(max-width:760px){#sidebar{position:fixed;left:-270px;z-index:60;transition:left .2s}#sidebar.open{left:0}main{padding:14px!important}.topbar{padding:0 14px!important}}
+</style>
 </head>
-<body class="antialiased">
-  <div id="toast-container" class="fixed bottom-5 right-5 z-[120] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-  <!-- FIREBASE ADMIN LOGIN -->
-  <div id="auth-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-[#0b1120] via-[#0f172a] to-indigo-950 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-200">
-      <div class="text-center mb-6">
-        <img src="./logo.jpeg" onerror="this.style.display='none'" alt="Genius Logo" class="w-16 h-16 object-contain mx-auto mb-3 rounded-xl" />
-        <h1 class="font-display text-2xl font-extrabold text-slate-900">Genius Computer Class</h1>
-        <p class="text-xs text-slate-500 mt-1">Firebase Cloud ERP • Admin Sign In</p>
-      </div>
-      <form onsubmit="handleFirebaseLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Email</label>
-          <input id="login-email" required type="email" placeholder="admin@geniuscomputer.in" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-          <input id="login-pass" required type="password" placeholder="Enter Firebase password" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl" />
-        </div>
-        <p id="login-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg"></p>
-        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-sm">Sign In to Cloud ERP</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MAIN APP -->
-  <div id="erp-app" class="hidden min-h-screen flex">
-    <aside class="sticky top-0 h-screen w-64 bg-[#0f172a] text-slate-300 flex flex-col justify-between shrink-0">
-      <div class="flex flex-col min-h-0 flex-1">
-        <div class="h-16 px-4 flex items-center gap-3 border-b border-slate-800/80">
-          <img data-erp-logo src="./logo.jpeg" onerror="this.style.display='none'" alt="Logo" class="w-9 h-9 rounded-lg object-contain bg-white p-0.5" />
-          <div class="leading-tight overflow-hidden">
-            <div data-erp-name class="font-display font-bold text-white text-sm truncate">Genius Computer Class</div>
-            <div class="text-[10px] font-semibold text-emerald-400 uppercase">Firebase Synced</div>
-          </div>
-        </div>
-        <nav class="mt-3 px-2 space-y-0.5 overflow-y-auto flex-1 pb-4 text-[13px]">
-          <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-item active w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>1. Dashboard</span></button>
-          <button data-tab="students" onclick="switchTab('students')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>2. Admission & Students</span></button>
-          <button data-tab="idcard" onclick="switchTab('idcard')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>3. ID Card Generator</span></button>
-          <button data-tab="fees" onclick="switchTab('fees')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>4. Fee Management</span></button>
-          <button data-tab="attendance" onclick="switchTab('attendance')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>5. Attendance Tracker</span></button>
-          <button data-tab="courses" onclick="switchTab('courses')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>6. Courses & Batches</span></button>
-          <button data-tab="exams" onclick="switchTab('exams')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>7. Exams & Results</span></button>
-          <button data-tab="certificates" onclick="switchTab('certificates')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>8. Certificates</span></button>
-          <button data-tab="examcall" onclick="switchTab('examcall')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>9. Exam Call Letter</span></button>
-          <button data-tab="accounts" onclick="switchTab('accounts')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>10. Accounts & Expenses</span></button>
-          <button data-tab="enquiries" onclick="switchTab('enquiries')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>11. Enquiry / Leads</span></button>
-          <button data-tab="settings" onclick="switchTab('settings')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium"><span>12. Settings & Backup</span></button>
-        </nav>
-      </div>
-      <div class="p-3 border-t border-slate-800/80 space-y-2">
-        <div id="admin-email-badge" class="text-[11px] text-slate-400 truncate px-1"></div>
-        <button onclick="handleFirebaseLogout()" class="w-full py-2 text-xs font-semibold text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-lg hover:bg-rose-600 hover:text-white">Logout</button>
-      </div>
-    </aside>
-
-    <div class="flex-1 min-w-0 flex flex-col">
-      <header class="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur border-b border-slate-200 px-6 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <img data-erp-logo src="./logo.jpeg" onerror="this.style.display='none'" alt="Logo" class="w-8 h-8 object-contain" />
-          <div>
-            <h1 data-erp-name class="font-display font-bold text-slate-900 text-base">Genius Computer Class ERP</h1>
-            <p id="sync-status" class="text-[11px] text-emerald-600 font-medium">Connected to Firebase Realtime DB</p>
-          </div>
-        </div>
-        <button onclick="openAdmissionModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">+ New Admission</button>
-      </header>
-
-      <main class="p-6 max-w-7xl w-full mx-auto space-y-6">
-        <!-- 1. Dashboard -->
-        <section id="tab-dashboard" class="tab-panel space-y-6">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl p-5 border border-slate-200"><div class="text-xs text-slate-500 font-semibold">Students</div><div id="kpi-students" class="text-2xl font-display font-bold mt-1">0</div></div>
-            <div class="bg-white rounded-2xl p-5 border border-slate-200"><div class="text-xs text-slate-500 font-semibold">Fees Collected</div><div id="kpi-collected" class="text-2xl font-display font-bold text-emerald-700 mt-1">₹0</div></div>
-            <div class="bg-white rounded-2xl p-5 border border-slate-200"><div class="text-xs text-slate-500 font-semibold">Penalties Collected</div><div id="kpi-penalties" class="text-2xl font-display font-bold text-amber-600 mt-1">₹0</div></div>
-            <div class="bg-white rounded-2xl p-5 border border-slate-200"><div class="text-xs text-slate-500 font-semibold">Pending Dues</div><div id="kpi-pending" class="text-2xl font-display font-bold text-rose-600 mt-1">₹0</div></div>
-          </div>
-        </section>
-
-        <!-- 2. Students -->
-        <section id="tab-students" class="tab-panel hidden space-y-4">
-          <div class="flex justify-between items-center"><h2 class="font-display text-xl font-bold">Admission & Students</h2><button onclick="openAdmissionModal()" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">+ New Admission</button></div>
-          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-            <table class="w-full text-left text-sm whitespace-nowrap">
-              <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b"><tr><th class="px-4 py-3">Student</th><th class="px-4 py-3">Course</th><th class="px-4 py-3">Batch</th><th class="px-4 py-3">Mobile</th><th class="px-4 py-3">Fee / Paid</th><th class="px-4 py-3 text-right">Actions</th></tr></thead>
-              <tbody id="students-body" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 3. ID Card -->
-        <section id="tab-idcard" class="tab-panel hidden space-y-4">
-          <div class="flex justify-between items-center"><h2 class="font-display text-xl font-bold">ID Card Generator</h2><button onclick="printIdCard()" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">Print A4 ID Card</button></div>
-          <select id="idcard-select" onchange="renderIdCard()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white max-w-md w-full"></select>
-          <div id="idcard-box" class="flex justify-center py-4"></div>
-        </section>
-
-        <!-- 4. Fees -->
-        <section id="tab-fees" class="tab-panel hidden space-y-4">
-          <div class="flex justify-between items-center"><h2 class="font-display text-xl font-bold">Fee Management & Receipts</h2><button onclick="openCollectFeeModal()" class="bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">Collect Fee + Penalty</button></div>
-          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-            <table class="w-full text-left text-sm whitespace-nowrap">
-              <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b"><tr><th class="px-4 py-3">Receipt</th><th class="px-4 py-3">Student</th><th class="px-4 py-3 text-right">Fee</th><th class="px-4 py-3 text-right">Penalty</th><th class="px-4 py-3 text-right">Total Paid</th><th class="px-4 py-3 text-right">Actions</th></tr></thead>
-              <tbody id="payments-body" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 5. Attendance -->
-        <section id="tab-attendance" class="tab-panel hidden space-y-4">
-          <div class="flex justify-between items-center"><h2 class="font-display text-xl font-bold">Attendance Tracker</h2><input id="att-date" type="date" onchange="renderAttendance()" class="px-3 py-2 text-sm border rounded-xl bg-white" /></div>
-          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-            <table class="w-full text-left text-sm whitespace-nowrap">
-              <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b"><tr><th class="px-4 py-3">Student</th><th class="px-4 py-3">Batch</th><th class="px-4 py-3 text-right">Status</th></tr></thead>
-              <tbody id="attendance-body" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 6. Courses -->
-        <section id="tab-courses" class="tab-panel hidden space-y-4">
-          <h2 class="font-display text-xl font-bold">Courses & Hourly Batches (7 AM – 6 PM)</h2>
-          <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-        </section>
-
-        <!-- 7. Exams -->
-        <section id="tab-exams" class="tab-panel hidden space-y-4">
-          <div class="flex justify-between items-center"><h2 class="font-display text-xl font-bold">Exams & Results</h2><button onclick="openModal('modal-test')" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">+ Add Result</button></div>
-          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-            <table class="w-full text-left text-sm whitespace-nowrap">
-              <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b"><tr><th class="px-4 py-3">Student</th><th class="px-4 py-3">Exam</th><th class="px-4 py-3">Marks</th><th class="px-4 py-3 text-right">Actions</th></tr></thead>
-              <tbody id="tests-body" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 8. Certificates -->
-        <section id="tab-certificates" class="tab-panel hidden space-y-4">
-          <h2 class="font-display text-xl font-bold">Certificates (A4 + Watermark)</h2>
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 max-w-md space-y-3">
-            <select id="cert-student" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"></select>
-            <input id="cert-grade" type="text" value="A+ (Excellent)" class="w-full px-3 py-2 text-sm border rounded-xl" />
-            <button onclick="printCertificate()" class="w-full bg-amber-600 text-white text-sm font-semibold py-2.5 rounded-xl">Print A4 Certificate</button>
-          </div>
-        </section>
-
-        <!-- 9. Exam Call Letter -->
-        <section id="tab-examcall" class="tab-panel hidden space-y-4">
-          <h2 class="font-display text-xl font-bold">Exam Call Letter / Admit Card (A4)</h2>
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 max-w-md space-y-3">
-            <select id="call-student" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"></select>
-            <input id="call-exam" type="text" value="Final Practical & Theory Examination" class="w-full px-3 py-2 text-sm border rounded-xl" />
-            <input id="call-date" type="date" class="w-full px-3 py-2 text-sm border rounded-xl" />
-            <input id="call-room" type="text" value="Lab 01 — Genius Computer Classes" class="w-full px-3 py-2 text-sm border rounded-xl" />
-            <button onclick="printExamCallLetter()" class="w-full bg-indigo-600 text-white text-sm font-semibold py-2.5 rounded-xl">Print Exam Call Letter</button>
-          </div>
-        </section>
-
-        <!-- 10. Accounts -->
-        <section id="tab-accounts" class="tab-panel hidden space-y-4">
-          <div class="flex justify-between items-center"><h2 class="font-display text-xl font-bold">Accounts & Expenses</h2><button onclick="openModal('modal-txn')" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">+ Add Entry</button></div>
-          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-            <table class="w-full text-left text-sm whitespace-nowrap">
-              <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b"><tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">Description</th><th class="px-4 py-3 text-right">Amount</th><th class="px-4 py-3 text-right">Delete</th></tr></thead>
-              <tbody id="txns-body" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 11. Enquiries -->
-        <section id="tab-enquiries" class="tab-panel hidden space-y-4">
-          <div class="flex justify-between items-center"><h2 class="font-display text-xl font-bold">Enquiry / Leads</h2><button onclick="openModal('modal-enq')" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">+ Add Lead</button></div>
-          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-            <table class="w-full text-left text-sm whitespace-nowrap">
-              <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b"><tr><th class="px-4 py-3">Name</th><th class="px-4 py-3">Mobile</th><th class="px-4 py-3">Course</th><th class="px-4 py-3 text-right">Delete</th></tr></thead>
-              <tbody id="enquiries-body" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 12. Settings -->
-        <section id="tab-settings" class="tab-panel hidden space-y-4">
-          <h2 class="font-display text-xl font-bold">Settings & Backup</h2>
-          <div class="bg-white rounded-2xl p-6 border border-slate-200 max-w-xl space-y-3">
-            <input id="set-name" type="text" placeholder="Institute Name" class="w-full px-3 py-2 text-sm border rounded-xl" />
-            <input id="set-address" type="text" placeholder="Address" class="w-full px-3 py-2 text-sm border rounded-xl" />
-            <input id="set-phone" type="text" placeholder="Phone" class="w-full px-3 py-2 text-sm border rounded-xl" />
-            <input id="set-logo-url" type="text" placeholder="Optional Logo URL (defaults to ./logo.jpeg)" class="w-full px-3 py-2 text-sm border rounded-xl" />
-            <div class="flex gap-2 pt-2">
-              <button onclick="saveSettings()" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl">Save Settings</button>
-              <button onclick="exportBackup()" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl">Download JSON Backup</button>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  </div>
-
-  <!-- MODALS -->
-  <div id="modal-admission" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
-    <form onsubmit="saveStudent(event)" class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-3">
-      <h3 class="font-display font-bold text-lg">Student Admission</h3>
-      <input id="stu-name" required placeholder="Full Name" class="w-full px-3 py-2 text-sm border rounded-xl" />
-      <input id="stu-father" required placeholder="Father's Name" class="w-full px-3 py-2 text-sm border rounded-xl" />
-      <div class="grid grid-cols-2 gap-3">
-        <input id="stu-mobile" required placeholder="Mobile" class="px-3 py-2 text-sm border rounded-xl" />
-        <input id="stu-aadhar" placeholder="Aadhaar (e.g. XXXX XXXX 1234)" class="px-3 py-2 text-sm border rounded-xl" />
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        <select id="stu-course" onchange="syncCourseFee()" class="px-3 py-2 text-sm border rounded-xl bg-white"></select>
-        <select id="stu-batch" class="px-3 py-2 text-sm border rounded-xl bg-white"></select>
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        <input id="stu-fee" required type="number" placeholder="Total Fee (₹)" class="px-3 py-2 text-sm border rounded-xl" />
-        <input id="stu-paid" type="number" value="0" placeholder="Paid Fee (₹)" class="px-3 py-2 text-sm border rounded-xl" />
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeModal('modal-admission')" class="px-4 py-2 text-sm text-slate-600">Cancel</button>
-        <button type="submit" class="px-5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-xl">Save</button>
-      </div>
-    </form>
-  </div>
-
-  <div id="modal-fee" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
-    <form onsubmit="collectFee(event)" class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
-      <h3 class="font-display font-bold text-lg">Collect Fee + Penalty</h3>
-      <select id="fee-student" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"></select>
-      <div class="grid grid-cols-2 gap-3">
-        <input id="fee-amount" required type="number" min="0" placeholder="Fee Amount (₹)" class="px-3 py-2 text-sm border rounded-xl" />
-        <input id="fee-penalty" type="number" min="0" value="0" placeholder="Penalty (₹)" class="px-3 py-2 text-sm border rounded-xl" />
-      </div>
-      <select id="fee-mode" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"><option>UPI</option><option>Cash</option><option>Bank Transfer</option></select>
-      <input id="fee-remarks" placeholder="Remarks" class="w-full px-3 py-2 text-sm border rounded-xl" />
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeModal('modal-fee')" class="px-4 py-2 text-sm text-slate-600">Cancel</button>
-        <button type="submit" class="px-5 py-2 text-sm font-semibold bg-emerald-600 text-white rounded-xl">Save & Print</button>
-      </div>
-    </form>
-  </div>
-
-  <div id="modal-test" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
-    <form onsubmit="saveTest(event)" class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
-      <h3 class="font-display font-bold text-lg">Add Exam Result</h3>
-      <select id="test-student" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"></select>
-      <input id="test-title" required placeholder="Exam Title" class="w-full px-3 py-2 text-sm border rounded-xl" />
-      <div class="grid grid-cols-2 gap-3">
-        <input id="test-score" required type="number" placeholder="Marks" class="px-3 py-2 text-sm border rounded-xl" />
-        <input id="test-max" required type="number" value="100" placeholder="Max Marks" class="px-3 py-2 text-sm border rounded-xl" />
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeModal('modal-test')" class="px-4 py-2 text-sm text-slate-600">Cancel</button>
-        <button type="submit" class="px-5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-xl">Save</button>
-      </div>
-    </form>
-  </div>
-
-  <div id="modal-txn" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
-    <form onsubmit="saveTxn(event)" class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
-      <h3 class="font-display font-bold text-lg">Add Income / Expense</h3>
-      <select id="txn-type" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"><option>Expense</option><option>Income</option></select>
-      <input id="txn-desc" required placeholder="Description" class="w-full px-3 py-2 text-sm border rounded-xl" />
-      <input id="txn-amount" required type="number" placeholder="Amount (₹)" class="w-full px-3 py-2 text-sm border rounded-xl" />
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeModal('modal-txn')" class="px-4 py-2 text-sm text-slate-600">Cancel</button>
-        <button type="submit" class="px-5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-xl">Save</button>
-      </div>
-    </form>
-  </div>
-
-  <div id="modal-enq" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
-    <form onsubmit="saveEnq(event)" class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
-      <h3 class="font-display font-bold text-lg">Add Enquiry</h3>
-      <input id="enq-name" required placeholder="Name" class="w-full px-3 py-2 text-sm border rounded-xl" />
-      <input id="enq-mobile" required placeholder="Mobile" class="w-full px-3 py-2 text-sm border rounded-xl" />
-      <select id="enq-course" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"></select>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeModal('modal-enq')" class="px-4 py-2 text-sm text-slate-600">Cancel</button>
-        <button type="submit" class="px-5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-xl">Save</button>
-      </div>
-    </form>
-  </div>
-
-  <div id="modal-print" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden my-auto">
-      <div class="px-5 py-3 bg-slate-900 text-white flex justify-between items-center no-print">
-        <span class="text-sm font-semibold">A4 Print Preview</span>
-        <div class="flex gap-2">
-          <button onclick="window.print()" class="bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Print A4</button>
-          <button onclick="closeModal('modal-print')" class="text-slate-300 hover:text-white px-2">✕</button>
-        </div>
-      </div>
-      <div id="print-area" class="p-6 bg-white"></div>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAs-X6uiy3MmfVF4JYOwIicBt-z5JmRj9M",
-      authDomain: "genius-computer-erp.firebaseapp.com",
-      databaseURL: "https://genius-computer-erp-default-rtdb.firebaseio.com",
-      projectId: "genius-computer-erp",
-      storageBucket: "genius-computer-erp.firebasestorage.app",
-      messagingSenderId: "549127108006",
-      appId: "1:549127108006:web:0df69df08f58c4757fcb67"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-
-    const HOURLY_BATCHES = [
-      "7:00 AM - 8:00 AM", "8:00 AM - 9:00 AM", "9:00 AM - 10:00 AM",
-      "10:00 AM - 11:00 AM", "11:00 AM - 12:00 PM", "12:00 PM - 1:00 PM",
-      "1:00 PM - 2:00 PM", "2:00 PM - 3:00 PM", "3:00 PM - 4:00 PM",
-      "4:00 PM - 5:00 PM", "5:00 PM - 6:00 PM"
-    ];
-
-    const DEFAULT_STATE = {
-      settings: { name: "Genius Computer Classes", address: "Ratanpura, Mau, Uttar Pradesh", phone: "+91 98765 43210", logoUrl: "./logo.jpeg" },
-      courses: [
-        { name: "ADCA", duration: "12 Months", fee: 7500 },
-        { name: "DCA", duration: "6 Months", fee: 4500 },
-        { name: "Tally Prime", duration: "3 Months", fee: 3800 },
-        { name: "CCC", duration: "3 Months", fee: 2800 },
-        { name: "Typing", duration: "2 Months", fee: 1800 }
-      ],
-      students: [], payments: [], attendance: {}, tests: [], transactions: [], enquiries: []
-    };
-
-    let state = structuredClone(DEFAULT_STATE);
-    const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
-    const getLogo = () => (state.settings?.logoUrl || "./logo.jpeg").trim();
-
-    function toast(msg, err = false) {
-      const el = document.createElement("div");
-      el.className = `pointer-events-auto text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg ${err ? "bg-rose-600" : "bg-slate-900"}`;
-      el.textContent = msg;
-      document.getElementById("toast-container").appendChild(el);
-      setTimeout(() => el.remove(), 3000);
-    }
-
-    function persistCloud() {
-      if (!auth.currentUser) return;
-      document.getElementById("sync-status").textContent = "Saving to Firebase...";
-      set(ref(db, "genius_erp_data"), state)
-        .then(() => { document.getElementById("sync-status").textContent = "Synced with Firebase Realtime DB"; })
-        .catch((e) => { document.getElementById("sync-status").textContent = "Sync error"; toast(e.message, true); });
-    }
-
-    window.handleFirebaseLogin = async (e) => {
-      e.preventDefault();
-      const errEl = document.getElementById("login-error");
-      errEl.classList.add("hidden");
-      try {
-        await signInWithEmailAndPassword(auth, document.getElementById("login-email").value.trim(), document.getElementById("login-pass").value);
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.classList.remove("hidden");
-      }
-    };
-
-    window.handleFirebaseLogout = () => signOut(auth);
-
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        document.getElementById("auth-screen").classList.add("hidden");
-        document.getElementById("erp-app").classList.remove("hidden");
-        document.getElementById("admin-email-badge").textContent = user.email;
-        const dataRef = ref(db, "genius_erp_data");
-        onValue(dataRef, (snap) => {
-          if (snap.exists()) {
-            state = { ...structuredClone(DEFAULT_STATE), ...snap.val() };
-            state.students ||= []; state.payments ||= []; state.tests ||= []; state.transactions ||= []; state.enquiries ||= []; state.attendance ||= {};
-          } else {
-            state = structuredClone(DEFAULT_STATE);
-            persistCloud();
-          }
-          renderAll();
-        });
-      } else {
-        document.getElementById("erp-app").classList.add("hidden");
-        document.getElementById("auth-screen").classList.remove("hidden");
-      }
-    });
-
-    window.switchTab = (tab) => {
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
-      document.getElementById("tab-" + tab).classList.remove("hidden");
-      document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-    };
-    window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
-    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
-
-    function openPrint(html) {
-      const logo = getLogo();
-      document.getElementById("print-area").innerHTML = `
-        <div class="print-watermark"><img src="${logo}" onerror="this.style.display='none'" alt="" /></div>
-        <div class="print-content">${html}</div>
-      `;
-      openModal("modal-print");
-    }
-
-    function renderAll() {
-      document.querySelectorAll("[data-erp-name]").forEach((el) => el.textContent = state.settings.name);
-      document.querySelectorAll("[data-erp-logo]").forEach((el) => el.src = getLogo());
-
-      const courseOpts = state.courses.map((c) => `<option value="${c.name}">${c.name}</option>`).join("");
-      const batchOpts = HOURLY_BATCHES.map((b) => `<option value="${b}">${b}</option>`).join("");
-      const stuOpts = state.students.map((s) => `<option value="${s.id}">${s.name} (${s.id})</option>`).join("");
-
-      ["stu-course", "enq-course"].forEach((id) => document.getElementById(id).innerHTML = courseOpts);
-      document.getElementById("stu-batch").innerHTML = batchOpts;
-      ["fee-student", "test-student", "cert-student", "call-student", "idcard-select"].forEach((id) => document.getElementById(id).innerHTML = stuOpts);
-
-      const collected = state.students.reduce((a, s) => a + Number(s.paid || 0), 0);
-      const expected = state.students.reduce((a, s) => a + Number(s.fee || 0), 0);
-      const penalties = state.payments.reduce((a, p) => a + Number(p.penalty || 0), 0);
-      document.getElementById("kpi-students").textContent = state.students.length;
-      document.getElementById("kpi-collected").textContent = inr(collected);
-      document.getElementById("kpi-penalties").textContent = inr(penalties);
-      document.getElementById("kpi-pending").textContent = inr(Math.max(0, expected - collected));
-
-      document.getElementById("students-body").innerHTML = state.students.map((s) => `
-        <tr>
-          <td class="px-4 py-3 font-semibold">${s.name} <span class="text-xs font-mono text-indigo-600">${s.id}</span></td>
-          <td class="px-4 py-3">${s.course}</td>
-          <td class="px-4 py-3 text-xs">${s.batch}</td>
-          <td class="px-4 py-3 text-xs">${s.mobile}</td>
-          <td class="px-4 py-3 text-xs">${inr(s.paid)} / ${inr(s.fee)}</td>
-          <td class="px-4 py-3 text-right"><button onclick="deleteItem('students','${s.id}')" class="text-rose-600 text-xs font-semibold hover:underline">Delete</button></td>
-        </tr>`).join("");
-
-      document.getElementById("payments-body").innerHTML = state.payments.map((p) => `
-        <tr>
-          <td class="px-4 py-3 font-mono text-xs">${p.receipt}</td>
-          <td class="px-4 py-3 font-semibold">${p.studentName}</td>
-          <td class="px-4 py-3 text-right">${inr(p.amount)}</td>
-          <td class="px-4 py-3 text-right text-amber-600 font-semibold">${inr(p.penalty || 0)}</td>
-          <td class="px-4 py-3 text-right text-emerald-700 font-bold">${inr(Number(p.amount) + Number(p.penalty || 0))}</td>
-          <td class="px-4 py-3 text-right space-x-2">
-            <button onclick="printReceipt('${p.receipt}')" class="text-indigo-600 text-xs font-semibold hover:underline">Print A4</button>
-            <button onclick="deleteItem('payments','${p.receipt}')" class="text-rose-600 text-xs font-semibold hover:underline">Delete</button>
-          </td>
-        </tr>`).join("");
-
-      document.getElementById("courses-grid").innerHTML = state.courses.map((c) => `
-        <div class="bg-white rounded-2xl p-4 border border-slate-200">
-          <div class="font-display font-bold text-lg">${c.name}</div>
-          <div class="text-xs text-slate-500">${c.duration} • ${inr(c.fee)}</div>
-          <div class="text-[11px] text-indigo-700 mt-2">${HOURLY_BATCHES.join(" | ")}</div>
-        </div>`).join("");
-
-      document.getElementById("tests-body").innerHTML = state.tests.map((t) => `
-        <tr><td class="px-4 py-3">${t.studentName}</td><td class="px-4 py-3">${t.title}</td><td class="px-4 py-3">${t.score}/${t.max}</td><td class="px-4 py-3 text-right"><button onclick="deleteItem('tests','${t.id}')" class="text-rose-600 text-xs font-semibold">Delete</button></td></tr>`).join("");
-
-      document.getElementById("txns-body").innerHTML = state.transactions.map((t) => `
-        <tr><td class="px-4 py-3 text-xs">${t.date}</td><td class="px-4 py-3">${t.type}</td><td class="px-4 py-3">${t.desc}</td><td class="px-4 py-3 text-right font-semibold">${inr(t.amount)}</td><td class="px-4 py-3 text-right"><button onclick="deleteItem('transactions','${t.id}')" class="text-rose-600 text-xs font-semibold">Delete</button></td></tr>`).join("");
-
-      document.getElementById("enquiries-body").innerHTML = state.enquiries.map((e) => `
-        <tr><td class="px-4 py-3 font-semibold">${e.name}</td><td class="px-4 py-3">${e.mobile}</td><td class="px-4 py-3">${e.course}</td><td class="px-4 py-3 text-right"><button onclick="deleteItem('enquiries','${e.id}')" class="text-rose-600 text-xs font-semibold">Delete</button></td></tr>`).join("");
-
-      document.getElementById("set-name").value = state.settings.name || "";
-      document.getElementById("set-address").value = state.settings.address || "";
-      document.getElementById("set-phone").value = state.settings.phone || "";
-      document.getElementById("set-logo-url").value = state.settings.logoUrl || "./logo.jpeg";
-      renderIdCard();
-      renderAttendance();
-    }
-
-    window.openAdmissionModal = () => { syncCourseFee(); openModal("modal-admission"); };
-    window.syncCourseFee = () => {
-      const c = state.courses.find((x) => x.name === document.getElementById("stu-course").value);
-      if (c) document.getElementById("stu-fee").value = c.fee;
-    };
-
-    window.saveStudent = (e) => {
-      e.preventDefault();
-      const id = "GCC-" + Date.now().toString().slice(-5);
-      const stu = {
-        id,
-        name: document.getElementById("stu-name").value.trim(),
-        father: document.getElementById("stu-father").value.trim(),
-        mobile: document.getElementById("stu-mobile").value.trim(),
-        aadhar: document.getElementById("stu-aadhar").value.trim() || "XXXX XXXX 1234",
-        course: document.getElementById("stu-course").value,
-        batch: document.getElementById("stu-batch").value,
-        fee: Number(document.getElementById("stu-fee").value || 0),
-        paid: Number(document.getElementById("stu-paid").value || 0)
-      };
-      state.students.unshift(stu);
-      if (stu.paid > 0) {
-        state.payments.unshift({ receipt: "RCP-" + Date.now().toString().slice(-5), studentId: stu.id, studentName: stu.name, course: stu.course, amount: stu.paid, penalty: 0, mode: "Cash", date: new Date().toISOString().slice(0, 10), remarks: "Admission Fee" });
-      }
-      persistCloud(); closeModal("modal-admission"); e.target.reset(); toast("Student saved!");
-    };
-
-    window.openCollectFeeModal = () => openModal("modal-fee");
-    window.collectFee = (e) => {
-      e.preventDefault();
-      const s = state.students.find((x) => x.id === document.getElementById("fee-student").value);
-      if (!s) return;
-      const amt = Number(document.getElementById("fee-amount").value || 0);
-      const pen = Number(document.getElementById("fee-penalty").value || 0);
-      s.paid = Number(s.paid || 0) + amt;
-      const rec = { receipt: "RCP-" + Date.now().toString().slice(-5), studentId: s.id, studentName: s.name, course: s.course, amount: amt, penalty: pen, mode: document.getElementById("fee-mode").value, date: new Date().toISOString().slice(0, 10), remarks: document.getElementById("fee-remarks").value.trim() };
-      state.payments.unshift(rec);
-      persistCloud(); closeModal("modal-fee"); e.target.reset(); toast("Receipt saved!");
-      window.printReceipt(rec.receipt);
-    };
-
-    window.printReceipt = (recNo) => {
-      const p = state.payments.find((x) => x.receipt === recNo);
-      if (!p) return;
-      openPrint(`
-        <div class="border-2 border-slate-900 rounded-xl p-6 space-y-4">
-          <div class="flex items-center justify-between border-b pb-4">
-            <div class="flex items-center gap-3"><img src="${getLogo()}" class="w-14 h-14 object-contain" /><div><h2 class="font-display text-xl font-extrabold text-indigo-900">${state.settings.name}</h2><p class="text-xs text-slate-600">${state.settings.address}</p></div></div>
-            <div class="text-right text-xs font-mono"><div>${p.receipt}</div><div>${p.date}</div></div>
-          </div>
-          <div class="text-sm">Student: <strong>${p.studentName}</strong> (${p.studentId}) • Course: <strong>${p.course}</strong> • Mode: <strong>${p.mode}</strong></div>
-          <div class="bg-slate-50 rounded-xl p-4 space-y-1 text-sm">
-            <div class="flex justify-between"><span>Tuition Fee</span><strong>${inr(p.amount)}</strong></div>
-            <div class="flex justify-between text-amber-700"><span>Penalty</span><strong>${inr(p.penalty || 0)}</strong></div>
-            <div class="flex justify-between border-t pt-2 font-bold text-emerald-700"><span>Total Received</span><span>${inr(Number(p.amount) + Number(p.penalty || 0))}</span></div>
-          </div>
-        </div>`);
-    };
-
-    window.renderIdCard = () => {
-      const s = state.students.find((x) => x.id === document.getElementById("idcard-select").value);
-      const box = document.getElementById("idcard-box");
-      if (!s) { box.innerHTML = ""; return; }
-      box.innerHTML = `<div class="w-80 bg-white border-2 border-indigo-900 rounded-2xl overflow-hidden shadow-lg"><div class="bg-indigo-950 text-white p-3 flex items-center gap-2"><img src="${getLogo()}" class="w-8 h-8 bg-white rounded object-contain p-0.5" /><span class="text-xs font-bold uppercase">${state.settings.name}</span></div><div class="p-4 text-xs space-y-1.5"><div class="font-display font-bold text-base">${s.name}</div><div>ID: <strong>${s.id}</strong></div><div>Course: <strong>${s.course}</strong></div><div>Batch: <strong>${s.batch}</strong></div><div>Mobile: <strong>${s.mobile}</strong></div></div></div>`;
-    };
-    window.printIdCard = () => openPrint(`<div class="flex justify-center py-8">${document.getElementById("idcard-box").innerHTML}</div>`);
-
-    window.printCertificate = () => {
-      const s = state.students.find((x) => x.id === document.getElementById("cert-student").value);
-      if (!s) return;
-      openPrint(`<div class="border-8 border-double border-indigo-900 p-10 text-center space-y-4"><img src="${getLogo()}" class="w-16 h-16 mx-auto object-contain" /><h2 class="font-display text-3xl font-extrabold">Certificate of Completion</h2><p class="text-sm">Awarded to</p><div class="font-display text-3xl font-bold text-indigo-900">${s.name}</div><p class="text-sm">for completing <strong>${s.course}</strong> with Grade <strong>${document.getElementById("cert-grade").value}</strong>.</p></div>`);
-    };
-
-    window.printExamCallLetter = () => {
-      const s = state.students.find((x) => x.id === document.getElementById("call-student").value);
-      if (!s) return;
-      openPrint(`<div class="border-2 border-slate-900 p-8 space-y-4"><div class="flex items-center gap-3 border-b pb-3"><img src="${getLogo()}" class="w-14 h-14 object-contain" /><div><h2 class="font-display text-xl font-extrabold">${state.settings.name}</h2><p class="text-xs text-slate-600">Exam Call Letter / Admit Card</p></div></div><div class="grid grid-cols-2 gap-2 text-sm"><div>Student: <strong>${s.name}</strong></div><div>ID: <strong>${s.id}</strong></div><div>Course: <strong>${s.course}</strong></div><div>Batch: <strong>${s.batch}</strong></div><div>Exam: <strong>${document.getElementById("call-exam").value}</strong></div><div>Date: <strong>${document.getElementById("call-date").value || "TBA"}</strong></div><div class="col-span-2">Venue: <strong>${document.getElementById("call-room").value}</strong></div></div></div>`);
-    };
-
-    window.renderAttendance = () => {
-      const dEl = document.getElementById("att-date");
-      if (!dEl.value) dEl.value = new Date().toISOString().slice(0, 10);
-      const day = state.attendance[dEl.value] || {};
-      document.getElementById("attendance-body").innerHTML = state.students.map((s) => {
-        const st = day[s.id] || "Present";
-        return `<tr><td class="px-4 py-2.5 font-semibold">${s.name}</td><td class="px-4 py-2.5 text-xs">${s.batch}</td><td class="px-4 py-2.5 text-right"><select onchange="setAtt('${s.id}',this.value)" class="border rounded-lg px-2 py-1 text-xs"><option ${st==="Present"?"selected":""}>Present</option><option ${st==="Absent"?"selected":""}>Absent</option><option ${st==="Late"?"selected":""}>Late</option></select></td></tr>`;
-      }).join("");
-    };
-    window.setAtt = (sid, val) => {
-      const d = document.getElementById("att-date").value;
-      state.attendance[d] ||= {};
-      state.attendance[d][sid] = val;
-      persistCloud();
-    };
-
-    window.saveTest = (e) => {
-      e.preventDefault();
-      const s = state.students.find((x) => x.id === document.getElementById("test-student").value);
-      if (!s) return;
-      state.tests.unshift({ id: "TST-" + Date.now(), studentName: s.name, title: document.getElementById("test-title").value.trim(), score: Number(document.getElementById("test-score").value), max: Number(document.getElementById("test-max").value) });
-      persistCloud(); closeModal("modal-test"); e.target.reset();
-    };
-    window.saveTxn = (e) => {
-      e.preventDefault();
-      state.transactions.unshift({ id: "TXN-" + Date.now(), type: document.getElementById("txn-type").value, desc: document.getElementById("txn-desc").value.trim(), amount: Number(document.getElementById("txn-amount").value), date: new Date().toISOString().slice(0, 10) });
-      persistCloud(); closeModal("modal-txn"); e.target.reset();
-    };
-    window.saveEnq = (e) => {
-      e.preventDefault();
-      state.enquiries.unshift({ id: "ENQ-" + Date.now(), name: document.getElementById("enq-name").value.trim(), mobile: document.getElementById("enq-mobile").value.trim(), course: document.getElementById("enq-course").value });
-      persistCloud(); closeModal("modal-enq"); e.target.reset();
-    };
-
-    window.deleteItem = (collection, id) => {
-      const key = collection === "payments" ? "receipt" : "id";
-      state[collection] = state[collection].filter((x) => x[key] !== id);
-      persistCloud(); toast("Deleted!");
-    };
-
-    window.saveSettings = () => {
-      state.settings = {
-        name: document.getElementById("set-name").value.trim() || "Genius Computer Classes",
-        address: document.getElementById("set-address").value.trim(),
-        phone: document.getElementById("set-phone").value.trim(),
-        logoUrl: document.getElementById("set-logo-url").value.trim() || "./logo.jpeg"
-      };
-      persistCloud(); toast("Settings saved!");
-    };
-
-    window.exportBackup = () => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
-      a.download = "genius-erp-firebase-backup.json";
-      a.click();
-    };
-  </script>
-</body>
-</html>
+<body>
+<div id="toastbox" class="fixed bottom-4 right-4 z-[120] space-y-2"></div>
+<!-- 01 AUTHENTICATION -->
+<div id="auth-screen" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950">
+ <div class="w-full max-w-md bg-white rounded-3xl p-7 shadow-2xl">
+  <div class="text-center mb-6"><img src="./logo.jpeg" onerror="this.style.display='none'" class="w-16 h-16 object-contain mx-auto mb-3"><h1 class="display text-2xl font-extrabold">Genius Computer Class</h1><p class="text-xs text-slate-500 mt-1">Cloud ERP • Administrator Login</p></div>
+  <form id="login-form" class="space-y-3"><label class="block text-xs font-semibold">Admin Email<input id="login-email" class="field mt-1" type="email" required placeholder="admin@example.com"></label><label class="block text-xs font-semibold">Password<input id="login-password" class="field mt-1" type="password" required></label><p id="login-error" class="text-xs text-rose-600"></p><button class="btn primary w-full py-3">Sign in to ERP</button></form>
+  <p class="text-[10px] text-slate-400 text-center mt-5">Ratanpura, Mau, Uttar Pradesh • +91 98765 43210</p>
+ </div>
+</div>
+<!-- 02 APPLICATION SHELL -->
+<div id="erp-app" class="hidden min-h-screen">
+<aside id="sidebar" class="fixed top-0 left-0 h-screen w-[252px] bg-[#101b2d] text-white flex flex-col">
+ <div class="h-[76px] px-4 flex items-center gap-3 border-b border-slate-700/70"><img data-logo src="./logo.jpeg" class="w-10 h-10 object-contain rounded-lg bg-white p-1"><div class="min-w-0"><b data-name class="block text-sm truncate">Genius Computer Class</b><span class="text-[10px] text-emerald-400">● FIREBASE CONNECTED</span></div></div>
+ <nav class="p-3 space-y-1 overflow-y-auto flex-1 text-[12px]">
+  <button class="nav-item active w-full text-left rounded-lg px-3 py-3" data-tab="dashboard" onclick="switchTab('dashboard')">▦ &nbsp; Dashboard</button>
+  <button class="nav-item w-full text-left rounded-lg px-3 py-3" data-tab="students" onclick="switchTab('students')">♙ &nbsp; Admission & Students</button>
+  <button class="nav-item w-full text-left rounded-lg px-3 py-3" data-tab="idcard" onclick="switchTab('idcard')">▣ &nbsp; ID Card Generator</button>
+  <button class="nav-item w-full text-left rounded-lg px-3 py-3" data-tab="fees" onclick="switchTab('fees')">₹ &nbsp; Fee Management</button>
+  <button class="nav-item w-full text-left rounded-lg px-3 py-3" data-tab="attendance" onclick="switchTab('attendance')">✓ &nbsp; Attendance Tracker</button>
+  <button class="nav-item w-full text-left rounded-lg px-3 py-3" data-tab="courses" onclick="switchTab('courses')">▤ &nbsp; Courses & Batches</button>
+  <button class="nav-item w-full text-left rounded-lg px-3 py-3" data-tab="exams" onclick="switchTab('exams')">✎ &nbsp; Exams & Results</button>
+  <button class="nav-item w-full text-left rounded-lg px-3 py-3" data-tab="certificates" onclick="switchTab('certificates')">☆ &nbsp; Certificates</button>
+  <button class="nav-item w-full text-left rounded-lg px-3 py-3" data-tab="examcall" onclick="switchTab('examcall')">▧ &nbsp; Exam Call Letters</button>
+  <button class="nav-item w-full text-left rounded-lg px-3 py-3" data-tab="accounts" onclick="switchTab('accounts')">▥ &nbsp; Accounts & Expenses</button>
+  <button class="nav-item w-full text-left rounded-lg px-3 py-3" data-tab="enquiries" onclick="switchTab('enquiries')">☏ &nbsp; Enquiry / Leads</button>
+  <button class="nav-item w-full text-left rounded-lg px-3 py-3" data-tab="settings" onclick="switchTab('settings')">⚙ &nbsp; Settings & Backup</button>
+ </nav>
+ <div class="p-3 border-t border-slate-700"><div id="admin-badge" class="text-[10px] text-slate-400 truncate mb-2"></div><button onclick="logout()" class="btn w-full bg-rose-500/10 border border-rose-400/20 text-rose-300">Logout</button></div>
+</aside>
+<div class="ml-0 md:ml-[252px] min-h-screen flex flex-col">
+<header class="topbar h-[76px] sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-7 flex items-center justify-between"><div class="flex items-center gap-3"><button class="md:hidden btn muted" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button><img data-logo src="./logo.jpeg" class="w-9 h-9 object-contain"><div><h1 data-name class="display text-sm font-extrabold">Genius Computer Class</h1><p id="sync-status" class="text-[10px] text-emerald-600">Connecting to Firebase…</p></div></div><button class="btn primary" onclick="openStudent()">＋ New Admission</button></header>
+<main class="p-7 w-full max-w-[1500px] mx-auto flex-1">
+<!-- 03 DASHBOARD -->
+<section id="tab-dashboard" class="tab-panel space-y-5"><div><h2 class="display text-xl font-extrabold">Dashboard Overview</h2><p class="text-xs text-slate-500 mt-1">Institute performance at a glance</p></div>
+ <div class="grid grid-cols-2 xl:grid-cols-4 gap-3"><div class="kpi"><small>TOTAL STUDENTS</small><strong id="k-students">0</strong></div><div class="kpi"><small>FEES COLLECTED</small><strong id="k-collected" class="text-emerald-600">₹0</strong></div><div class="kpi"><small>PENDING DUES</small><strong id="k-pending" class="text-rose-600">₹0</strong></div><div class="kpi"><small>TODAY COLLECTION</small><strong id="k-today" class="text-indigo-600">₹0</strong></div></div>
+ <div class="panel p-5"><div class="flex justify-between items-center mb-3"><h3 class="font-bold text-sm">Recently Admitted Students</h3><button class="btn muted" onclick="switchTab('students')">View all</button></div><div id="recent-list" class="text-sm text-slate-500">No student records yet.</div></div>
+</section>
+<!-- 04 STUDENTS -->
+<section id="tab-students" class="tab-panel hidden space-y-4"><div class="flex flex-wrap justify-between gap-3 items-center"><div><h2 class="display text-xl font-extrabold">Admission & Students</h2><p class="text-xs text-slate-500">Manage student profiles, courses and batches</p></div><button class="btn primary" onclick="openStudent()">＋ New Admission</button></div>
+ <div class="panel p-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2"><input id="sf-q" class="field" placeholder="Search name, ID, mobile…" oninput="renderStudents()"><select id="sf-course" class="field" onchange="renderStudents()"></select><select id="sf-batch" class="field" onchange="renderStudents()"></select><select id="sf-gender" class="field" onchange="renderStudents()"><option value="">All genders</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+ <div class="panel table-wrap"><table class="data-table"><thead><tr><th>Admission ID / Student</th><th>Course</th><th>Batch</th><th>Mobile</th><th>Fee / Paid / Due</th><th>Actions</th></tr></thead><tbody id="students-body"></tbody></table></div>
+</section>
+<!-- 05 ID CARD -->
+<section id="tab-idcard" class="tab-panel hidden space-y-4"><h2 class="display text-xl font-extrabold">ID Card Generator</h2><div class="panel p-4 flex flex-wrap gap-2"><select id="id-select" class="field max-w-md" onchange="renderIdCard()"></select><button class="btn primary" onclick="printIdCard()">Print A4</button></div><div id="id-preview" class="flex justify-center py-5"></div></section>
+<!-- 06 FEES -->
+<section id="tab-fees" class="tab-panel hidden space-y-4"><div class="flex flex-wrap justify-between items-center gap-2"><h2 class="display text-xl font-extrabold">Fee Management & Receipts</h2><button class="btn success" onclick="openPayment()">＋ Collect Fee</button></div>
+ <div class="panel p-4 grid sm:grid-cols-3 gap-2"><input id="pf-q" class="field" placeholder="Search receipt / student" oninput="renderPayments()"><select id="pf-mode" class="field" onchange="renderPayments()"><option value="">All payment modes</option><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Card</option></select><input id="pf-date" type="date" class="field" onchange="renderPayments()"></div>
+ <div class="panel table-wrap"><table class="data-table"><thead><tr><th>Receipt</th><th>Date</th><th>Student</th><th>Course</th><th>Fee</th><th>Penalty</th><th>Mode</th><th>Actions</th></tr></thead><tbody id="payments-body"></tbody></table></div>
+</section>
+<!-- 07 ATTENDANCE -->
+<section id="tab-attendance" class="tab-panel hidden space-y-4"><div class="flex flex-wrap justify-between items-center"><h2 class="display text-xl font-extrabold">Attendance Tracker</h2><input id="att-date" type="date" class="field max-w-48" onchange="renderAttendance()"></div><div class="panel p-4 grid sm:grid-cols-3 gap-2"><input id="att-q" class="field" placeholder="Search student" oninput="renderAttendance()"><select id="att-batch" class="field" onchange="renderAttendance()"></select><select id="att-course" class="field" onchange="renderAttendance()"></select></div><div class="panel table-wrap"><table class="data-table"><thead><tr><th>Student</th><th>Course</th><th>Batch</th><th>Attendance</th></tr></thead><tbody id="attendance-body"></tbody></table></div></section>
+<!-- 08 COURSES -->
+<section id="tab-courses" class="tab-panel hidden space-y-4"><div class="flex justify-between items-center"><h2 class="display text-xl font-extrabold">Courses & Batches</h2><button class="btn primary" onclick="openCourse()">＋ Add Course</button></div><div id="courses-grid" class="grid md:grid-cols-2 xl:grid-cols-3 gap-3"></div><div class="panel p-4"><h3 class="font-bold text-sm mb-2">Hourly Batch Schedule</h3><div id="batch-list" class="flex flex-wrap gap-2"></div></div></section>
+<!-- 09 EXAMS -->
+<section id="tab-exams" class="tab-panel hidden space-y-4"><div class="flex justify-between items-center"><h2 class="display text-xl font-extrabold">Exams & Results</h2><button class="btn primary" onclick="openTest()">＋ Add Result</button></div><div class="panel table-wrap"><table class="data-table"><thead><tr><th>Student</th><th>Exam</th><th>Marks</th><th>Percentage</th><th>Actions</th></tr></thead><tbody id="tests-body"></tbody></table></div></section>
+<!-- 10 CERTIFICATES -->
+<section id="tab-certificates" class="tab-panel hidden space-y-4"><h2 class="display text-xl font-extrabold">Certificate Generator</h2><div class="panel p-5 max-w-xl space-y-3"><label class="text-xs font-semibold">Student<select id="cert-student" class="field mt-1"></select></label><label class="text-xs font-semibold">Grade<input id="cert-grade" class="field mt-1" value="A+ (Excellent)"></label><label class="text-xs font-semibold">Completion Date<input id="cert-date" type="date" class="field mt-1"></label><button class="btn primary w-full" onclick="printCertificate()">Generate & Print A4 Certificate</button></div></section>
+<!-- 11 CALL LETTER -->
+<section id="tab-examcall" class="tab-panel hidden space-y-4"><h2 class="display text-xl font-extrabold">Exam Call Letter / Admit Card</h2><div class="panel p-5 max-w-xl space-y-3"><label class="text-xs font-semibold">Student<select id="call-student" class="field mt-1"></select></label><label class="text-xs font-semibold">Examination<input id="call-exam" class="field mt-1" value="Final Practical & Theory Examination"></label><label class="text-xs font-semibold">Exam Date<input id="call-date" type="date" class="field mt-1"></label><label class="text-xs font-semibold">Reporting Time<input id="call-time" class="field mt-1" value="09:00 AM"></label><label class="text-xs font-semibold">Venue<input id="call-room" class="field mt-1" value="Genius Computer Class, Ratanpura"></label><button class="btn primary w-full" onclick="printCallLetter()">Generate & Print A4 Call Letter</button></div></section>
+<!-- 12 ACCOUNTS -->
+<section id="tab-accounts" class="tab-panel hidden space-y-4"><div class="flex justify-between items-center"><h2 class="display text-xl font-extrabold">Accounts & Expenses</h2><button class="btn primary" onclick="openTxn()">＋ Add Entry</button></div><div class="panel table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="txns-body"></tbody></table></div></section>
+<!-- 13 ENQUIRIES -->
+<section id="tab-enquiries" class="tab-panel hidden space-y-4"><div class="flex justify-between items-center"><h2 class="display text-xl font-extrabold">Enquiry / Leads</h2><button class="btn primary" onclick="openEnquiry()">＋ Add Enquiry</button></div><div class="panel table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Mobile</th><th>Course</th><th>Mode</th><th>Status</th><th>Actions</th></tr></thead><tbody id="enquiries-body"></tbody></table></div></section>
+<!-- 14 SETTINGS -->
+<section id="tab-settings" class="tab-panel hidden space-y-4"><h2 class="display text-xl font-extrabold">Settings & Backup</h2><div class="panel p-5 max-w-2xl space-y-3"><label class="text-xs font-semibold">Institute Name<input id="set-name" class="field mt-1"></label><label class="text-xs font-semibold">Address<input id="set-address" class="field mt-1"></label><label class="text-xs font-semibold">Phone<input id="set-phone" class="field mt-1"></label><label class="text-xs font-semibold">Logo URL<input id="set-logo" class="field mt-1"></label><div class="flex gap-2 flex-wrap"><button class="btn primary" onclick="saveSettings()">Save Settings</button><button class="btn muted" onclick="exportBackup()">Download JSON Backup</button><label class="btn muted cursor-pointer">Restore Backup<input type="file" accept="application/json" class="hidden" onchange="importBackup(event)"></label></div></div></section>
+</main><footer class="text-center text-[10px] text-slate-400 pb-5">Genius Computer Class • Ratanpura, Mau, Uttar Pradesh • +91 98765 43210</footer>
+</div></div>
+<!-- 15 MODALS -->
+<div id="student-modal" class="modal"><form id="student-form" class="modal-card space-y-3"><div class="flex justify-between"><h3 class="display font-extrabold text-lg" id="student-modal-title">New Admission</h3><button type="button" onclick="closeModal('student-modal')">✕</button></div><input type="hidden" id="stu-edit-id"><div class="grid sm:grid-cols-2 gap-2"><label class="text-xs font-semibold">Student Name<input id="stu-name" required class="field mt-1"></label><label class="text-xs font-semibold">Father's Name<input id="stu-father" class="field mt-1"></label><label class="text-xs font-semibold">Mobile<input id="stu-mobile" required class="field mt-1"></label><label class="text-xs font-semibold">Gender<select id="stu-gender" class="field mt-1"><option>Male</option><option>Female</option><option>Other</option></select></label><label class="text-xs font-semibold">Course<select id="stu-course" class="field mt-1"></select></label><label class="text-xs font-semibold">Batch<select id="stu-batch" class="field mt-1"></select></label><label class="text-xs font-semibold">Total Fee (₹)<input id="stu-fee" type="number" min="0" required class="field mt-1"></label><label class="text-xs font-semibold">Already Paid (₹)<input id="stu-paid" type="number" min="0" value="0" class="field mt-1"></label><label class="text-xs font-semibold sm:col-span-2">Student Photo<input id="stu-photo" type="file" accept="image/*" class="field mt-1"></label></div><div class="flex justify-end gap-2"><button type="button" class="btn muted" onclick="closeModal('student-modal')">Cancel</button><button class="btn primary">Save Student</button></div></form></div>
+<div id="payment-modal" class="modal"><form id="payment-form" class="modal-card space-y-3"><div class="flex justify-between"><h3 class="display font-extrabold text-lg" id="payment-title">Collect Fee</h3><button type="button" onclick="closeModal('payment-modal')">✕</button></div><input type="hidden" id="pay-edit-id"><label class="text-xs font-semibold">Student<select id="pay-student" class="field mt-1" required></select></label><div class="grid grid-cols-2 gap-2"><label class="text-xs font-semibold">Fee Amount<input id="pay-amount" type="number" min="0" required class="field mt-1"></label><label class="text-xs font-semibold">Penalty<input id="pay-penalty" type="number" min="0" value="0" class="field mt-1"></label><label class="text-xs font-semibold">Payment Mode<select id="pay-mode" class="field mt-1"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Card</option></select></label><label class="text-xs font-semibold">Date<input id="pay-date" type="date" class="field mt-1"></label></div><label class="text-xs font-semibold">Remarks<input id="pay-remarks" class="field mt-1"></label><div class="flex justify-end gap-2"><button type="button" class="btn muted" onclick="closeModal('payment-modal')">Cancel</button><button class="btn success">Save Payment</button></div></form></div>
+<div id="course-modal" class="modal"><form id="course-form" class="modal-card space-y-3"><div class="flex justify-between"><h3 class="display font-extrabold text-lg">Course Details</h3><button type="button" onclick="closeModal('course-modal')">✕</button></div><input type="hidden" id="course-old"><label class="text-xs font-semibold">Course Name<input id="course-name" required class="field mt-1"></label><div class="grid grid-cols-2 gap-2"><label class="text-xs font-semibold">Duration<input id="course-duration" class="field mt-1" placeholder="6 Months"></label><label class="text-xs font-semibold">Fee (₹)<input id="course-fee" type="number" min="0" class="field mt-1"></label></div><div class="flex justify-end gap-2"><button type="button" class="btn muted" onclick="closeModal('course-modal')">Cancel</button><button class="btn primary">Save Course</button></div></form></div>
+<div id="test-modal" class="modal"><form id="test-form" class="modal-card space-y-3"><div class="flex justify-between"><h3 class="display font-extrabold text-lg">Exam Result</h3><button type="button" onclick="closeModal('test-modal')">✕</button></div><input type="hidden" id="test-edit-id"><label class="text-xs font-semibold">Student<select id="test-student" class="field mt-1"></select></label><label class="text-xs font-semibold">Exam Title<input id="test-title" required class="field mt-1"></label><div class="grid grid-cols-2 gap-2"><label class="text-xs font-semibold">Marks<input id="test-score" type="number" required class="field mt-1"></label><label class="text-xs font-semibold">Maximum Marks<input id="test-max" type="number" value="100" required class="field mt-1"></label></div><div class="flex justify-end gap-2"><button type="button" class="btn muted" onclick="closeModal('test-modal')">Cancel</button><button class="btn primary">Save Result</button></div></form></div>
+<div id="txn-modal" class="modal"><form id="txn-form" class="modal-card space-y-3"><div class="flex justify-between"><h3 class="display font-extrabold text-lg">Account Entry</h3><button type="button" onclick="closeModal('txn-modal')">✕</button></div><input type="hidden" id="txn-edit-id"><label class="text-xs font-semibold">Type<select id="txn-type" class="field mt-1"><option>Expense</option><option>Income</option></select></label><label class="text-xs font-semibold">Description<input id="txn-desc" required class="field mt-1"></label><label class="text-xs font-semibold">Amount<input id="txn-amount" type="number" min="0" required class="field mt-1"></label><div class="flex justify-end gap-2"><button type="button" class="btn muted" onclick="closeModal('txn-modal')">Cancel</button><button class="btn primary">Save Entry</button></div></form></div>
+<div id="enq-modal" class="modal"><form id="enq-form" class="modal-card space-y-3"><div class="flex justify-between"><h3 class="display font-extrabold text-lg">Enquiry Details</h3><button type="button" onclick="closeModal('enq-modal')">✕</button></div><input type="hidden" id="enq-edit-id"><label class="text-xs font-semibold">Name<input id="enq-name" required class="field mt-1"></label><label class="text-xs font-semibold">Mobile<input id="enq-mobile" required class="field mt-1"></label><div class="grid grid-cols-2 gap-2"><label class="text-xs font-semibold">Course<select id="enq-course" class="field mt-1"></select></label><label class="text-xs font-semibold">Mode<select id="enq-mode" class="field mt-1"><option>Walk-in</option><option>Phone</option><option>WhatsApp</option><option>Website</option></select></label></div><label class="text-xs font-semibold">Status<select id="enq-status" class="field mt-1"><option>New</option><option>Follow-up</option><option>Admitted</option><option>Not Interested</option></select></label><div class="flex justify-end gap-2"><button type="button" class="btn muted" onclick="closeModal('enq-modal')">Cancel</button><button class="btn primary">Save Enquiry</button></div></form></div>
+<div id="print-modal" class="modal"><div class="modal-card max-w-4xl"><div class="no-print flex justify-between items-center mb-3"><b>A4 Print Preview</b><div class="flex gap-2"><button class="btn primary" onclick="window.print()">Print</button><button class="btn muted" onclick="closeModal('print-modal')">Close</button></div></div><div id="print-area"></div></div></div>
+<!-- 16 FIREBASE + APPLICATION LOGIC -->
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,browserLocalPersistence,setPersistence}from"https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
+const firebaseConfig={apiKey:"AIzaSyAs-X6uiy3MmfVF4JYOwIicBt-z5JmRj9M",authDomain:"genius-computer-erp.firebaseapp.com",databaseURL:"https://genius-computer-erp-default-rtdb.firebaseio.com",projectId:"genius-computer-erp",storageBucket:"genius-computer-erp.firebasestorage.app",messagingSenderId:"549127108006",appId:"1:549127108006:web:0df69df08f58c4757fcb67"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
+await setPersistence(auth,browserLocalPersistence);
+const BATCHES=["7:00 AM - 8:00 AM","8:00 AM - 9:00 AM","9:00 AM - 10:00 AM","10:00 AM - 11:00 AM","11:00 AM - 12:00 PM","12:00 PM - 1:00 PM","1:00 PM - 2:00 PM","2:00 PM - 3:00 PM","3:00 PM - 4:00 PM","4:00 PM - 5:00 PM","5:00 PM - 6:00 PM","6:00 PM - 7:00 PM"];
+const DEFAULT={settings:{name:"Genius Computer Class",address:"Ratanpura, Mau, Uttar Pradesh",phone:"+91 98765 43210",logoUrl:"./logo.jpeg"},courses:[{name:"DCA",duration:"6 Months",fee:4500},{name:"ADCA",duration:"12 Months",fee:7500},{name:"DCTT",duration:"12 Months",fee:8000},{name:"Tally Prime",duration:"3 Months",fee:3800},{name:"CCC",duration:"3 Months",fee:2800},{name:"Typing",duration:"2 Months",fee:1800}],students:[],payments:[],attendance:{},tests:[],transactions:[],enquiries:[]};
+let state=structuredClone(DEFAULT),cloudReady=false,writeLock=false;
+const $=id=>document.getElementById(id),money=n=>"₹"+Number(n||0).toLocaleString("en-IN"),today=()=>new Date().toISOString().slice(0,10),uid=p=>p+"-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function asArray(v){if(Array.isArray(v))return v.filter(Boolean);if(v&&typeof v==="object")return Object.entries(v).filter(([,x])=>x&&typeof x==="object").map(([k,x])=>({id:x.id||k,...x}));return[]}
+function normalize(raw){const x=raw&&typeof raw==="object"?raw:{};return{...structuredClone(DEFAULT),...x,settings:{...DEFAULT.settings,...(x.settings||{})},courses:asArray(x.courses).length?asArray(x.courses):structuredClone(DEFAULT.courses),students:asArray(x.students),payments:asArray(x.payments),tests:asArray(x.tests),transactions:asArray(x.transactions),enquiries:asArray(x.enquiries),attendance:x.attendance&&typeof x.attendance==="object"&&!Array.isArray(x.attendance)?x.attendance:{}}}
+function toast(msg,err=false){const d=document.createElement("div");d.className="px-4 py-3 rounded-xl shadow-lg text-white text-xs font-bold "+(err?"bg-rose-600":"bg-slate-900");d.textContent=msg;$("toastbox").append(d);setTimeout(()=>d.remove(),3000)}
+function persist(){if(!auth.currentUser||!cloudReady)return;$("sync-status").textContent="Saving…";set(ref(db,"genius_erp_data"),state).then(()=>$("sync-status").textContent="Synced with Firebase Realtime Database").catch(e=>{toast(e.message,true);$("sync-status").textContent="Sync error"})}
+function openModal(id){$(id).classList.add("show")}function closeModal(id){$(id).classList.remove("show")}
+window.closeModal=closeModal;
+window.switchTab=tab=>{document.querySelectorAll(".tab-panel").forEach(x=>x.classList.add("hidden"));$("tab-"+tab).classList.remove("hidden");document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));$("sidebar").classList.remove("open")};
+window.logout=()=>signOut(auth);
+$("login-form").addEventListener("submit",async e=>{e.preventDefault();$("login-error").textContent="";try{await signInWithEmailAndPassword(auth,$("login-email").value.trim(),$("login-password").value)}catch(err){$("login-error").textContent=err.message}});
+let unsubscribe=null;
+onAuthStateChanged(auth,user=>{if(unsubscribe){unsubscribe();unsubscribe=null}if(!user){$("auth-screen").classList.remove("hidden");$("erp-app").classList.add("hidden");cloudReady=false;return}$("auth-screen").classList.add("hidden");$("erp-app").classList.remove("hidden");$("admin-badge").textContent=user.email;unsubscribe=onValue(ref(db,"genius_erp_data"),snap=>{state=snap.exists()?normalize(snap.val()):structuredClone(DEFAULT);cloudReady=true;if(!snap.exists())persist();renderAll()},err=>toast(err.message,true))});
+function opts(list,selected,label){return `<option value="">${label}</option>`+list.map(v=>`<option value="${esc(v)}" ${String(v)===String(selected)?"selected":""}>${esc(v)}</option>`).join("")}
+function studentOpts(selected){return opts(state.students.map(s=>({v:s.id,t:`${s.admissionNo||s.id} — ${s.name} (${s.course||""})`})).map(x=>x.v),selected,"Select student…").replace(/<\/option>/,`</option>`).replace(/<option value="([^"]+)">/g,(m,id)=>{let s=state.students.find(x=>x.id===id);return `<option value="${esc(id)}" ${id===selected?"selected":""}>${esc(s?.admissionNo||id)} — ${esc(s?.name||"")} (${esc(s?.course||"")})</option>`})}
+function fillSelect(id,html){$(id).innerHTML=html}
+function refreshSelects(){const c=state.courses.map(x=>x.name);["stu-course","enq-course"].forEach(id=>fillSelect(id,opts(c,$(id).value,"Select course…")));["stu-batch","sf-batch","att-batch"].forEach(id=>fillSelect(id,opts(BATCHES,$(id).value,"All batches…")));["sf-course","att-course"].forEach(id=>fillSelect(id,opts(c,$(id).value,"All courses…")));["id-select","cert-student","call-student","pay-student","test-student"].forEach(id=>fillSelect(id,studentOpts($(id).value)))}
+function paid(s){return state.payments.filter(p=>p.studentId===s.id).reduce((a,p)=>a+Number(p.amount||0),0)+(Number(s.initialPaid)||0)}
+function due(s){return Math.max(0,Number(s.fee||0)-paid(s))}
+function renderAll(){document.querySelectorAll("[data-name]").forEach(x=>x.textContent=state.settings.name);document.querySelectorAll("[data-logo]").forEach(x=>x.src=state.settings.logoUrl||"./logo.jpeg");refreshSelects();renderDashboard();renderStudents();renderPayments();renderAttendance();renderCourses();renderTests();renderTxns();renderEnquiries();renderIdCard();$("set-name").value=state.settings.name;$("set-address").value=state.settings.address;$("set-phone").value=state.settings.phone;$("set-logo").value=state.settings.logoUrl||"./logo.jpeg"}
+function renderDashboard(){const collected=state.students.reduce((a,s)=>a+paid(s),0),pending=state.students.reduce((a,s)=>a+due(s),0),todayAmt=state.payments.filter(p=>p.date===today()).reduce((a,p)=>a+Number(p.amount||0)+Number(p.penalty||0),0);$("k-students").textContent=state.students.length;$("k-collected").textContent=money(collected);$("k-pending").textContent=money(pending);$("k-today").textContent=money(todayAmt);$("recent-list").innerHTML=state.students.slice(0,6).map(s=>`<div class="flex justify-between border-b border-slate-100 py-2 gap-2"><span><b>${esc(s.name)}</b><small class="block text-slate-400">${esc(s.admissionNo)} • ${esc(s.course)}</small></span><span class="text-xs font-semibold">${money(due(s))} due</span></div>`).join("")||"No student records yet."}
+window.openStudent=(id="")=>{const s=state.students.find(x=>x.id===id);$("student-form").reset();$("stu-edit-id").value=s?.id||"";$("student-modal-title").textContent=s?"Edit Student":"New Admission";refreshSelects();if(s){$("stu-name").value=s.name||"";$("stu-father").value=s.father||"";$("stu-mobile").value=s.mobile||"";$("stu-gender").value=s.gender||"Male";$("stu-course").value=s.course||"";$("stu-batch").value=s.batch||BATCHES[0];$("stu-fee").value=s.fee||0;$("stu-paid").value=s.initialPaid||0}openModal("student-modal")};
+$("student-form").addEventListener("submit",async e=>{e.preventDefault();const id=$("stu-edit-id").value||uid("GCC"),old=state.students.find(s=>s.id===id);let photo=old?.photo||"";const file=$("stu-photo").files[0];if(file){if(file.size>1.5*1024*1024){toast("Photo must be below 1.5 MB",true);return}photo=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}const s={id,admissionNo:old?.admissionNo||"GENIUS-"+String(Date.now()).slice(-6),name:$("stu-name").value.trim(),father:$("stu-father").value.trim(),mobile:$("stu-mobile").value.trim(),gender:$("stu-gender").value,course:$("stu-course").value,batch:$("stu-batch").value,fee:Number($("stu-fee").value),initialPaid:Number($("stu-paid").value||0),photo,updatedAt:today(),admissionDate:old?.admissionDate||today()};if(old)state.students=state.students.map(x=>x.id===id?s:x);else state.students.unshift(s);persist();closeModal("student-modal");renderAll();toast(old?"Student updated":"Admission saved")});
+window.deleteRecord=(collection,id)=>{if(!confirm("Delete this record permanently?"))return;const key=collection==="payments"?"receipt":"id";state[collection]=state[collection].filter(x=>String(x[key])!==String(id));persist();renderAll();toast("Record deleted")};
+function renderStudents(){const q=($("sf-q")?.value||"").toLowerCase(),course=$("sf-course")?.value||"",batch=$("sf-batch")?.value||"",gender=$("sf-gender")?.value||"";const list=state.students.filter(s=>(!q||[s.name,s.id,s.admissionNo,s.mobile].some(v=>String(v||"").toLowerCase().includes(q)))&&(!course||s.course===course)&&(!batch||s.batch===batch)&&(!gender||s.gender===gender));$("students-body").innerHTML=list.map(s=>`<tr><td><b>${esc(s.name)}</b><small class="block text-indigo-600">${esc(s.admissionNo||s.id)}</small></td><td>${esc(s.course)}</td><td>${esc(s.batch)}</td><td>${esc(s.mobile)}</td><td>${money(s.fee)} / ${money(paid(s))} / <b class="text-rose-600">${money(due(s))}</b></td><td><button class="btn muted" onclick="openStudent('${s.id}')">Edit</button> <button class="btn danger" onclick="deleteRecord('students','${s.id}')">Delete</button></td></tr>`).join("")||`<tr><td colspan="6" class="text-center text-slate-400 py-8">No matching students</td></tr>`}
+window.openPayment=(id="")=>{const p=state.payments.find(x=>x.receipt===id);$("payment-form").reset();$("pay-edit-id").value=p?.receipt||"";$("payment-title").textContent=p?"Edit Payment":"Collect Fee";refreshSelects();if(p){$("pay-student").value=p.studentId;$("pay-amount").value=p.amount;$("pay-penalty").value=p.penalty||0;$("pay-mode").value=p.mode||"Cash";$("pay-date").value=p.date||today();$("pay-remarks").value=p.remarks||""}else $("pay-date").value=today();openModal("payment-modal")};
+$("payment-form").addEventListener("submit",e=>{e.preventDefault();const id=$("pay-edit-id").value,s=state.students.find(x=>x.id===$("pay-student").value);if(!s)return toast("Select a student",true);const p={receipt:id||uid("RCP"),studentId:s.id,studentName:s.name,course:s.course,amount:Number($("pay-amount").value),penalty:Number($("pay-penalty").value||0),mode:$("pay-mode").value,date:$("pay-date").value||today(),remarks:$("pay-remarks").value.trim()};if(id)state.payments=state.payments.map(x=>x.receipt===id?p:x);else state.payments.unshift(p);persist();closeModal("payment-modal");renderAll();toast("Payment saved");printReceipt(p.receipt)});
+function renderPayments(){const q=($("pf-q")?.value||"").toLowerCase(),mode=$("pf-mode")?.value||"",date=$("pf-date")?.value||"";const list=state.payments.filter(p=>(!q||[p.receipt,p.studentName].some(v=>String(v||"").toLowerCase().includes(q)))&&(!mode||p.mode===mode)&&(!date||p.date===date));$("payments-body").innerHTML=list.map(p=>`<tr><td><b>${esc(p.receipt)}</b></td><td>${esc(p.date)}</td><td>${esc(p.studentName)}</td><td>${esc(p.course)}</td><td>${money(p.amount)}</td><td>${money(p.penalty)}</td><td>${esc(p.mode)}</td><td><button class="btn muted" onclick="printReceipt('${p.receipt}')">Print</button> <button class="btn muted" onclick="openPayment('${p.receipt}')">Edit</button> <button class="btn danger" onclick="deleteRecord('payments','${p.receipt}')">Delete</button></td></tr>`).join("")||`<tr><td colspan="8" class="text-center py-8 text-slate-400">No payments found</td></tr>`}
+function printShell(content){$("print-area").innerHTML=`<div class="watermark"><img src="${esc(state.settings.logoUrl||"./logo.jpeg")}"></div><div class="print-content">${content}</div>`;openModal("print-modal")}
+window.printReceipt=id=>{const p=state.payments.find(x=>x.receipt===id),s=state.students.find(x=>x.id===p?.studentId);if(!p||!s)return;printShell(`<div style="border:2px solid #172554;padding:22px;font-family:Arial"><header style="display:flex;align-items:center;gap:15px;border-bottom:2px solid #1e3a8a;padding-bottom:12px"><img src="${esc(state.settings.logoUrl)}" style="width:65px;height:65px;object-fit:contain"><div style="flex:1"><h1 style="font-size:22px;color:#172554;margin:0">${esc(state.settings.name)}</h1><p style="font-size:11px;margin:4px 0">${esc(state.settings.address)} | ${esc(state.settings.phone)}</p><b style="font-size:13px">OFFICIAL FEE RECEIPT</b></div><b>${esc(p.receipt)}<br>${esc(p.date)}</b></header><p style="font-size:13px;line-height:2">Student: <b>${esc(s.name)}</b><br>Admission No.: <b>${esc(s.admissionNo)}</b><br>Course: <b>${esc(s.course)}</b> &nbsp; Mobile: <b>${esc(s.mobile)}</b><br>Payment Mode: <b>${esc(p.mode)}</b></p><table style="width:100%;border-collapse:collapse;font-size:13px"><tr><td style="padding:10px;border:1px solid #ddd">This Payment</td><td style="padding:10px;border:1px solid #ddd;text-align:right">${money(p.amount)}</td></tr><tr><td style="padding:10px;border:1px solid #ddd">Penalty</td><td style="padding:10px;border:1px solid #ddd;text-align:right">${money(p.penalty)}</td></tr><tr><td style="padding:10px;border:1px solid #ddd"><b>Total Received</b></td><td style="padding:10px;border:1px solid #ddd;text-align:right"><b>${money(Number(p.amount)+Number(p.penalty||0))}</b></td></tr><tr><td style="padding:10px;border:1px solid #ddd">Remaining Course Balance</td><td style="padding:10px;border:1px solid #ddd;text-align:right">${money(due(s))}</td></tr></table><div style="display:flex;justify-content:space-between;margin-top:65px;font-size:11px"><span>Student Signature</span><span>Authorized Signature</span></div></div>`)}
+window.renderIdCard=()=>{const s=state.students.find(x=>x.id===$("id-select").value);$("id-preview").innerHTML=s?`<div style="width:330px;border:2px solid #263c75;border-radius:16px;overflow:hidden;background:white;box-shadow:0 10px 30px #0001"><div style="background:#172554;color:white;padding:12px;display:flex;align-items:center;gap:10px"><img src="${esc(state.settings.logoUrl)}" style="width:40px;height:40px;object-fit:contain;background:white;border-radius:6px"><div><b>${esc(state.settings.name)}</b><small style="display:block;font-size:9px">${esc(state.settings.phone)}</small></div></div><div style="padding:18px;text-align:center"><img src="${s.photo||""}" onerror="this.style.display='none'" style="width:95px;height:105px;object-fit:cover;border:2px solid #cbd5e1;border-radius:8px"><h2 style="font-size:19px;margin:10px 0 4px">${esc(s.name)}</h2><b style="font-size:11px;color:#4338ca">${esc(s.admissionNo||s.id)}</b><div style="font-size:11px;text-align:left;line-height:2;margin-top:10px">Father: ${esc(s.father)}<br>Course: ${esc(s.course)}<br>Batch: ${esc(s.batch)}<br>Mobile: ${esc(s.mobile)}<br>Address: ${esc(state.settings.address)}</div></div></div>`:"<p class='text-slate-400 text-sm'>Select a student to preview ID card.</p>"};
+window.printIdCard=()=>{const box=$("id-preview").innerHTML;if(!box.includes("width:330px"))return toast("Select a student first",true);printShell(`<div style="display:flex;justify-content:center;padding-top:30mm">${box}</div>`)};
+window.printCertificate=()=>{const s=state.students.find(x=>x.id===$("cert-student").value);if(!s)return toast("Select a student",true);printShell(`<div style="border:8px double #1e3a8a;padding:35mm 15mm;text-align:center;font-family:Georgia"><img src="${esc(state.settings.logoUrl)}" style="width:75px;height:75px;object-fit:contain"><h1 style="font-size:30px;color:#172554;margin:20px 0">CERTIFICATE OF COMPLETION</h1><p>This certificate is proudly presented to</p><h2 style="font-size:28px;margin:20px;color:#1d4ed8">${esc(s.name)}</h2><p>for successfully completing the course</p><h2>${esc(s.course)}</h2><p>Grade: <b>${esc($("cert-grade").value)}</b></p><p>Date: ${esc($("cert-date").value||today())}</p><div style="margin-top:55px;display:flex;justify-content:space-between"><span>Instructor</span><span>Authorized Signatory</span></div><p style="font-size:11px;margin-top:45px">${esc(state.settings.name)} • ${esc(state.settings.address)} • ${esc(state.settings.phone)}</p></div>`)};
+window.printCallLetter=()=>{const s=state.students.find(x=>x.id===$("call-student").value);if(!s)return toast("Select a student",true);printShell(`<div style="border:2px solid #172554;padding:24px;font-family:Arial"><header style="display:flex;align-items:center;gap:15px;border-bottom:3px solid #172554;padding-bottom:12px"><img src="${esc(state.settings.logoUrl)}" style="width:70px;height:70px;object-fit:contain"><div><h1 style="font-size:22px;margin:0;color:#172554">${esc(state.settings.name)}</h1><p style="font-size:11px">${esc(state.settings.address)} | ${esc(state.settings.phone)}</p><b>EXAMINATION CALL LETTER / ADMIT CARD</b></div></header><div style="display:flex;gap:20px;margin-top:25px"><div style="flex:1;font-size:13px;line-height:2.2">Student Name: <b>${esc(s.name)}</b><br>Admission No.: <b>${esc(s.admissionNo)}</b><br>Father's Name: <b>${esc(s.father)}</b><br>Course: <b>${esc(s.course)}</b><br>Batch: <b>${esc(s.batch)}</b><br>Examination: <b>${esc($("call-exam").value)}</b><br>Date: <b>${esc($("call-date").value||"To be announced")}</b><br>Reporting Time: <b>${esc($("call-time").value)}</b><br>Venue: <b>${esc($("call-room").value)}</b></div>${s.photo?`<img src="${s.photo}" style="width:100px;height:120px;object-fit:cover">`:""}</div><p style="margin-top:30px;font-size:12px">Please bring this call letter on the examination day. Follow all instructions issued by the institute.</p><div style="display:flex;justify-content:space-between;margin-top:55px;font-size:11px"><span>Student Signature</span><span>Exam Controller</span></div></div>`)};
+window.renderAttendance=()=>{if(!$("att-date").value)$("att-date").value=today();const d=$("att-date").value,q=($("att-q").value||"").toLowerCase(),b=$("att-batch").value,c=$("att-course").value,day=state.attendance[d]||{};const list=state.students.filter(s=>(!q||s.name.toLowerCase().includes(q))&&(!b||s.batch===b)&&(!c||s.course===c));$("attendance-body").innerHTML=list.map(s=>`<tr><td><b>${esc(s.name)}</b><small class="block text-slate-400">${esc(s.admissionNo)}</small></td><td>${esc(s.course)}</td><td>${esc(s.batch)}</td><td><select class="field max-w-36" onchange="setAttendance('${s.id}',this.value)">${["Present","Absent","Late","Leave"].map(v=>`<option ${((day[s.id]||"Present")===v)?"selected":""}>${v}</option>`).join("")}</select></td></tr>`).join("")||`<tr><td colspan="4" class="text-center py-8 text-slate-400">No students found</td></tr>`};
+window.setAttendance=(id,val)=>{const d=$("att-date").value;state.attendance[d]??={};state.attendance[d][id]=val;persist()};
+function renderCourses(){$("courses-grid").innerHTML=state.courses.map(c=>`<div class="panel p-4"><div class="flex justify-between"><b class="text-sm">${esc(c.name)}</b><span class="text-indigo-700 font-bold">${money(c.fee)}</span></div><p class="text-xs text-slate-500 mt-2">${esc(c.duration)}</p><div class="mt-3 flex gap-2"><button class="btn muted" onclick="openCourse('${esc(c.name)}')">Edit</button><button class="btn danger" onclick="deleteCourse('${esc(c.name)}')">Delete</button></div></div>`).join("");$("batch-list").innerHTML=BATCHES.map(b=>`<span class="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">${b}</span>`).join("")}
+window.openCourse=name=>{const c=state.courses.find(x=>x.name===name);$("course-form").reset();$("course-old").value=c?.name||"";$("course-name").value=c?.name||"";$("course-duration").value=c?.duration||"";$("course-fee").value=c?.fee||0;openModal("course-modal")};
+$("course-form").addEventListener("submit",e=>{e.preventDefault();const old=$("course-old").value,c={name:$("course-name").value.trim(),duration:$("course-duration").value.trim(),fee:Number($("course-fee").value||0)};if(old)state.courses=state.courses.map(x=>x.name===old?c:x);else state.courses.push(c);persist();closeModal("course-modal");renderAll();toast("Course saved")});
+window.deleteCourse=name=>{if(!confirm("Delete course? Existing student records will remain."))return;state.courses=state.courses.filter(x=>x.name!==name);persist();renderAll()};
+window.openTest=id=>{const t=state.tests.find(x=>x.id===id);$("test-form").reset();$("test-edit-id").value=t?.id||"";refreshSelects();if(t){$("test-student").value=t.studentId;$("test-title").value=t.title;$("test-score").value=t.score;$("test-max").value=t.max}openModal("test-modal")};
+$("test-form").addEventListener("submit",e=>{e.preventDefault();const s=state.students.find(x=>x.id===$("test-student").value);if(!s)return;const id=$("test-edit-id").value||uid("TST"),t={id,studentId:s.id,studentName:s.name,title:$("test-title").value,score:Number($("test-score").value),max:Number($("test-max").value)};if($("test-edit-id").value)state.tests=state.tests.map(x=>x.id===id?t:x);else state.tests.unshift(t);persist();closeModal("test-modal");renderAll()});
+function renderTests(){$("tests-body").innerHTML=state.tests.map(t=>`<tr><td>${esc(t.studentName)}</td><td>${esc(t.title)}</td><td>${t.score}/${t.max}</td><td>${t.max?Math.round(t.score/t.max*100):0}%</td><td><button class="btn muted" onclick="openTest('${t.id}')">Edit</button> <button class="btn danger" onclick="deleteRecord('tests','${t.id}')">Delete</button></td></tr>`).join("")}
+window.openTxn=id=>{const t=state.transactions.find(x=>x.id===id);$("txn-form").reset();$("txn-edit-id").value=t?.id||"";if(t){$("txn-type").value=t.type;$("txn-desc").value=t.desc;$("txn-amount").value=t.amount}openModal("txn-modal")};
+$("txn-form").addEventListener("submit",e=>{e.preventDefault();const id=$("txn-edit-id").value||uid("TXN"),t={id,type:$("txn-type").value,desc:$("txn-desc").value,amount:Number($("txn-amount").value),date:today()};if($("txn-edit-id").value)state.transactions=state.transactions.map(x=>x.id===id?t:x);else state.transactions.unshift(t);persist();closeModal("txn-modal");renderAll()});
+function renderTxns(){$("txns-body").innerHTML=state.transactions.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.type)}</td><td>${esc(t.desc)}</td><td>${money(t.amount)}</td><td><button class="btn muted" onclick="openTxn('${t.id}')">Edit</button> <button class="btn danger" onclick="deleteRecord('transactions','${t.id}')">Delete</button></td></tr>`).join("")}
+window.openEnquiry=id=>{const x=state.enquiries.find(v=>v.id===id);$("enq-form").reset();$("enq-edit-id").value=x?.id||"";refreshSelects();if(x){$("enq-name").value=x.name;$("enq-mobile").value=x.mobile;$("enq-course").value=x.course;$("enq-mode").value=x.mode||"Walk-in";$("enq-status").value=x.status||"New"}openModal("enq-modal")};
+$("enq-form").addEventListener("submit",e=>{e.preventDefault();const id=$("enq-edit-id").value||uid("ENQ"),x={id,name:$("enq-name").value,mobile:$("enq-mobile").value,course:$("enq-course").value,mode:$("enq-mode").value,status:$("enq-status").value};if($("enq-edit-id").value)state.enquiries=state.enquiries.map(v=>v.id===id?x:v);else state.enquiries.unshift(x);persist();closeModal("enq-modal");renderAll()});
+function renderEnquiries(){$("enquiries-body").innerHTML=state.enquiries.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.mobile)}</td><td>${esc(x.course)}</td><td>${esc(x.mode)}</td><td>${esc(x.status)}</td><td><button class="btn muted" onclick="openEnquiry('${x.id}')">Edit</button> <button class="btn danger" onclick="deleteRecord('enquiries','${x.id}')">Delete</button></td></tr>`).join("")}
+window.saveSettings=()=>{state.settings={name:$("set-name").value.trim()||DEFAULT.settings.name,address:$("set-address").value.trim()||DEFAULT.settings.address,phone:$("set-phone").value.trim()||DEFAULT.settings.phone,logoUrl:$("set-logo").value.trim()||"./logo.jpeg"};persist();renderAll();toast("Settings saved")};
+window.exportBackup=()=>{const a=document.createElement("a"),blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});a.href=URL.createObjectURL(blob);a.download="Genius-Computer-Class-ERP-"+today()+".json";a.click();URL.revokeObjectURL(a.href)};
+window.importBackup=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{if(!confirm("Restore backup and replace current ERP data?"))return;state=normalize(JSON.parse(r.result));persist();renderAll();toast("Backup restored")}catch(err){toast("Invalid backup file",true)}};r.readAsText(f)};
+renderAll();
+</script>
+</body></html>
